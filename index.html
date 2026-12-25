@@ -98,6 +98,7 @@ header .in{display:flex;align-items:center;gap:4px;min-height:44px}h1{margin:0}#
 .xs{height:auto!important;max-width:440px}.xs .wt text{fill:#fff!important;font-size:13px}.eqp ul{padding-left:20px;margin:8px 0 12px}.eqp li{margin:5px 0}
 .hc{display:grid;grid-template-columns:148px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--rule)}@media(max-width:620px){.hc{grid-template-columns:1fr}.hc .ht{max-width:300px}}.hc h3{margin:0 0 2px;font-size:18px}.hc .hd{font-weight:600;color:var(--blue);font-size:15px;margin:0 0 6px}.hc p{font-size:15px;margin:0 0 6px}.ht{height:auto!important}.ht text{paint-order:stroke;stroke:#f3f7fb;stroke-width:3px;stroke-linejoin:round;fill:#10243a!important;font-size:12px!important}.ht .ch4 text{font-size:12px!important;font-weight:700}.kb{color:var(--blue)}.kr{color:var(--red)}
 .dv{margin:4px 0 14px;max-width:440px}.dv svg{height:auto;border-radius:8px;background:#f6e3d3}.dv svg text{fill:#10243a;font-size:12px;paint-order:stroke;stroke:#f6e3d3;stroke-width:3px;stroke-linejoin:round}.dv svg text.in{stroke:#f0a9a6}.dv g.e{transition:transform .9s ease,opacity .5s ease;transform-box:view-box;transform-origin:0 0}.dv .cp{min-height:5.8em;margin:10px 0 6px}.dv .cp b{display:block;font-size:14px;color:var(--soft)}.dv .bt{display:flex;gap:8px}.dv .bt button{flex:1}@media(prefers-reduced-motion:reduce){.dv g.e{transition:none}}
+.wu{display:flex;flex:none}.wu button{min-width:44px;padding:0 6px;border-radius:0;font-weight:600}.wu button:first-child{border-radius:6px 0 0 6px}.wu button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}.wu button[aria-pressed=true]{background:#123a6b;border-color:#123a6b;color:#fff}
 .wide2{min-width:640px}
 @media(max-width:620px){.wide2{min-width:0}.wide2 thead{display:none}.wide2 tr{display:block;padding:10px 0;border-bottom:1px solid var(--rule)}.wide2 td{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;border:0;padding:2px 0}.wide2 td:first-child{display:block;font-size:18px;padding-bottom:4px}.wide2 td::before{color:var(--soft)}.wide2 td:nth-child(2)::before{content:"Path"}.wide2 td:nth-child(3)::before{content:"Flow"}.wide2 td:nth-child(4)::before{content:"Size"}.wide2 td:nth-child(5)::before{content:"Avoid with"}}
 /* Home screen app: title and tabs stay put and only the panel scrolls, so nothing slides under the status bar blur. */
@@ -322,9 +323,17 @@ const G=[['Patient',[['Heart rate',['hr'],'bpm'],['Systemic BP',['sbp','dbp'],'m
 ['Pressures',[['RA mean',['ra'],'mmHg'],['RV',['rvs','rvd'],'mmHg'],['PA',['pasy','pad'],'mmHg'],['PCWP mean',['pw'],'mmHg']],
 ['Measured means and Fick assumptions',[['Measured MAP',['mapm'],'mmHg'],['Measured mean PA',['mpam'],'mmHg'],['Assumed VO₂',['vo'],'mL/min/m²'],['O₂ constant',['k'],'mL/g']]]],
 ['Thermodilution',[['Cardiac output',['tco'],'L/min'],['Cardiac index',['tci'],'L/min/m²']]]];
+// ---- weight unit: one kg/lb switch for every weight box. Everything stored or calculated is in kg.
+let wu='kg';const LB=2.20462262,WB=[],WUB='<span class="wu" role="group" aria-label="Weight unit"><button type="button" data-wu="kg" aria-pressed="true">kg</button><button type="button" data-wu="lb" aria-pressed="false">lb</button></span>',isn=t=>/^(\d+\.?\d*|\.\d+)$/.test(t);
+const kgv=e=>{const t=e.value.trim();return e.dataset.sh&&e.dataset.sh===t?e.dataset.kg:wu=='lb'&&isn(t)?String(+(t/LB).toFixed(2)):t};
+const setw=(e,kg)=>{kg=String(kg??'').trim();e.value=wu=='lb'&&isn(kg)?String(+(kg*LB).toFixed(1)):kg;e.dataset.kg=kg;e.dataset.sh=e.value};
+const wrng=(a,b)=>wu=='kg'?`${a} to ${b} kg`:`${Math.round(a*LB)} to ${Math.round(b*LB)} lb`;
+const whint=()=>WB.forEach(i=>{const e=$(i),k=kgv(e),h=$('wh_'+i);if(h)h.textContent=wu=='lb'&&isn(k)?`${(+k).toFixed(1)} kg`:''});
+document.addEventListener('click',e=>{const u=e.target.dataset?.wu;if(u&&u!=wu){const k=WB.map(i=>kgv($(i)));wu=u;WB.forEach((i,n)=>setw($(i),k[n]));document.querySelectorAll('[data-wu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wu==u));if(WB.includes('m_wt'))patient();$('drf').dispatchEvent(new Event('input'))}whint()});
+document.addEventListener('input',whint);
 const names={sbp:'systolic',dbp:'diastolic',rvs:'systolic',rvd:'diastolic',pasy:'systolic',pad:'diastolic'};
 const ph={},def={vo:125,k:1.36};
-const row=([l,ids,u])=>`<div class="f"><label for="${ids[0]}">${l}${ids[0]=="sbp"||ids[0]=="pasy"?`<small id="m_${ids[0]}"></small>`:""}</label><span>${ids.map(i=>`<input id="${i}" inputmode="decimal" aria-label="${l} ${names[i]||''}" placeholder="${ph[i]||(names[i]||'').slice(0,3)}" value="${def[i]||''}">`).join('/')}<i>${u}</i></span></div>`;
+const row=([l,ids,u])=>`<div class="f"><label for="${ids[0]}">${l}${ids[0]=="sbp"||ids[0]=="pasy"?`<small id="m_${ids[0]}"></small>`:ids[0]=="wt"?'<small id="wh_wt"></small>':""}</label><span>${ids.map(i=>`<input id="${i}" inputmode="decimal" aria-label="${l} ${names[i]||''}" placeholder="${ph[i]||(names[i]||'').slice(0,3)}" value="${def[i]||''}">`).join('/')}${ids[0]=='wt'?WUB:`<i>${u}</i>`}</span></div>`;WB.push('wt');
 $('fm').innerHTML=`<section><div class="f"><label for="init"><b>Patient initials</b></label><span><input id="init" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" style="width:96px"></span></div></section><section class="sup"><h2>Support during the study</h2><div id="sup"></div><p class="n" id="hint" role="status"></p></section>`+G.map(([h,r,m])=>`<section><h2>${h}</h2>${r.map(row).join('')}${m?`<details><summary>${m[0]}</summary>${m[1].map(row).join('')}</details>`:''}</section>`).join('');
 const all=[...$('fm').querySelectorAll('input:not(#init)')];
 // support: name -> [prefix, unit, alternative unit]
@@ -340,7 +349,7 @@ $('fm').addEventListener('click',e=>{const b=e.target.closest('.ch button');if(!
  if(S[k][n])delete S[k][n];else if(n=='None')S[k]={None:1};else{delete S[k].None;S[k][n]={v:'',u:o[n]?o[n][1]:''}}
  sup();go();$('msg').textContent='';const id=k+'_'+n;if(S[k][n]&&$(id))$(id).focus();else document.querySelector(`.ch [data-k="${k}"][data-n="${n}"]`).focus()});
 $('fm').addEventListener('input',e=>{const{k,n}=e.target.dataset;if(!k)return;S[k][n][e.target.tagName=='SELECT'?'u':'v']=e.target.value});
-const val=i=>{const s=$(i).value.trim();return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const val=i=>{const s=i=='wt'?kgv($(i)):$(i).value.trim();return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
 const ok=Number.isFinite,f=(x,d=0)=>ok(x)?(+x.toFixed(d)+0).toFixed(d):'—';
 function calc(){
  const v={};all.forEach(e=>v[e.id]=val(e.id));const w=[];
@@ -494,10 +503,10 @@ wires();caths();
 const num=v=>{const t=String(v??'').trim();return/^(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN},N=(x,d=0)=>ok(x)?(+x.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
 const PT={wt:'',age:'',sex:'',cr:'',cc:'',hd:''};
 const field=(l,h,u)=>`<div class="f"><label>${l}</label><span>${h}<i>${u}</i></span></div>`;
-document.querySelectorAll('[data-panel]').forEach(p=>{const k=p.dataset.panel,id=x=>`${k}_${x}`,I=(l,x,u)=>`<div class="f"><label for="${id(x)}">${l}</label><span><input id="${id(x)}" data-p="${x}" inputmode="decimal"><i>${u}</i></span></div>`;
+document.querySelectorAll('[data-panel]').forEach(p=>{const k=p.dataset.panel,id=x=>`${k}_${x}`,I=(l,x,u)=>`<div class="f"><label for="${id(x)}">${l}${x=='wt'?`<small id="wh_${id(x)}"></small>`:''}</label><span><input id="${id(x)}" data-p="${x}" inputmode="decimal">${x=='wt'?WUB:`<i>${u}</i>`}</span></div>`;WB.push(id('wt'));
  p.innerHTML=I('Weight','wt','kg')+I('Age','age','years')+`<div class="f"><label for="${id('sex')}">Sex</label><span><select id="${id('sex')}" data-p="sex"><option value="">Choose</option><option value="m">Male</option><option value="f">Female</option></select></span></div>`+I('Creatinine','cr','mg/dL')+I('CrCl','cc','mL/min')+`<div class="f"><label for="${id('hd')}">Dialysis</label><span><select id="${id('hd')}" data-p="hd"><option value="">No</option><option value="y">Yes</option></select></span></div>`});
 function pat(){const w=num(PT.wt),age=num(PT.age),cr=num(PT.cr),bad=[];let W=w;
- if(PT.wt&&!(w>=30&&w<=250)){bad.push('Weight should be 30 to 250 kg');W=NaN}
+ if(PT.wt&&!(w>=30&&w<=250)){bad.push('Weight should be '+wrng(30,250));W=NaN}
  if(PT.age&&!(age>=18&&age<=110))bad.push('Age should be 18 to 110');
  if(PT.cr&&!(cr>=.2&&cr<=20))bad.push('Creatinine should be 0.2 to 20 mg/dL');
  const est=!bad.length&&PT.sex?(140-age)*W/(72*cr)*(PT.sex=='f'?.85:1):NaN,typed=num(PT.cc);
@@ -558,7 +567,7 @@ $('ml').addEventListener('toggle',e=>{const n=e.target.dataset?.n;if(n)e.target.
 $('mf').onclick=e=>{const g=e.target.dataset.g;if(g==null)return;mg=g;meds();$('mf').querySelector(`[data-g="${g}"]`).focus()};
 $('sl').innerHTML=SC.map(([n,l])=>`<details class="it md"><summary><b>${n}</b></summary><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('');
 // ---- small calculators
-const inp=(pre,L)=>L.map(([l,k,u,ph])=>`<div class="f"><label for="${pre+k}">${l}</label><span><input id="${pre+k}" inputmode="decimal" placeholder="${ph||''}"><i>${u}</i></span></div>`).join('');
+const inp=(pre,L)=>L.map(([l,k,u,ph])=>`<div class="f"><label for="${pre+k}">${l}</label><span><input id="${pre+k}" inputmode="decimal" placeholder="${ph||''}">${u.startsWith('<span class="wu"')?u:`<i>${u}</i>`}</span></div>`).join('');
 const gv=id=>num($(id).value),line=(l,x,u)=>`<div><span>${l}</span><b>${x} <small>${u}</small></b></div>`;
 $('sf').innerHTML=inp('s_',[['SVC sat','svc','%'],['IVC sat','ivc','%'],['RA sat','ra','%','optional'],['RV sat','rv','%','optional'],['PA sat','pa','%'],['Pulmonary vein sat','pv','%'],['SaO₂','ao','%'],['Hemoglobin','hg','g/dL','optional'],['BSA','bsa','m²','optional']]);
 $('cx').innerHTML=inp('c_',[['Contrast given so far','used','mL']]);
@@ -584,9 +593,9 @@ function contrast(){const p=pat(),mac=Math.min(300,5*p.w/p.cr),u=gv('c_used'),c=
  let m='';if(p.hd)m='On dialysis these ratios don’t apply. Limit contrast for volume and any remaining kidney function.';else if(c>0&&u>=0){const r=u/c;m=`${N(u)} mL is ${r.toFixed(1)} × CrCl. `+(r<2?`${N(2*c-u)} mL left before the ideal limit.`:r<3?`Past the ideal limit. ${N(3*c-u)} mL left before the upper limit.`:'Past the upper limit. Consider stopping and staging.')}
  $('cs').textContent=m;$('cs').className='say'+(c>0&&u/c>=3?' bad':'');
  $('hy').innerHTML=[['Under 13',5],['13 to 18',3],['Above 18',1.5]].map(([l,k])=>`<tr><td>${l}</td><td>${k} mL/kg/h</td><td>${ok(p.w)?N(k*p.w)+' mL/h':'—'}</td></tr>`).join('')}
-function patient(from){const p=pat();document.querySelectorAll('[data-p]').forEach(e=>{if(e!==from)e.value=PT[e.dataset.p];if(e.dataset.p=='cc'){e.placeholder=ok(p.est)?N(p.est):'';e.disabled=p.hd}});
+function patient(from){const p=pat();document.querySelectorAll('[data-p]').forEach(e=>{if(e!==from)e.dataset.p=='wt'?setw(e,PT.wt):e.value=PT[e.dataset.p];if(e.dataset.p=='cc'){e.placeholder=ok(p.est)?N(p.est):'';e.disabled=p.hd}});
  document.querySelectorAll('[data-note]').forEach(e=>{e.textContent=p.bad.length?p.bad.join('. '):ok(p.est)&&!PT.cc&&!p.hd?'CrCl in gray is worked out by Cockcroft-Gault with actual weight. Type over it to use your own.':'Age, sex and creatinine work out CrCl, which changes some doses.';e.classList.toggle('bad',!!p.bad.length)});meds();contrast()}
-document.querySelectorAll('[data-panel]').forEach(x=>x.addEventListener('input',e=>{const k=e.target.dataset.p;if(k){PT[k]=e.target.value.trim();patient(e.target)}}));
+document.querySelectorAll('[data-panel]').forEach(x=>x.addEventListener('input',e=>{const k=e.target.dataset.p;if(k){PT[k]=k=='wt'?kgv(e.target):e.target.value.trim();patient(e.target)}}));
 document.querySelectorAll('[data-ptclear]').forEach(b=>b.onclick=()=>{for(const k in PT)PT[k]='';$('c_used').value='';patient()});
 $('cx').oninput=contrast;$('vf').oninput=valve;$('sf').oninput=shunt;
 $('vt').onclick=e=>{const v=e.target.dataset.v;if(!v||v==vv)return;vv=v;$('vt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));$('v_t').value='';$('v_mg').value='';vform();valve()};
@@ -704,14 +713,15 @@ function stents(){const d=gv('st_d'),p=gv('st_p'),bad=(d&&(d<2||d>5))||p>8,L=bad
 ['stf','fnf','exf'].forEach(i=>$(i).oninput=stents);stents();
 // ---- drip rates
 {const U=[['mcg/kg/min',1,1,'mg'],['mcg/min',0,1,'mg'],['mg/h',0,0,'mg'],['mg/kg/h',1,0,'mg'],['units/kg/h',1,2,'units'],['units/h',0,2,'units'],['units/min',0,3,'units']];
-$('drf').innerHTML='<div class="f"><label for="dr_u">Dose units</label><span><select id="dr_u">'+U.map((u,i)=>`<option value="${i}">${u[0]}</option>`).join('')+'</select></span></div>'+inp('dr_',[['Dose','x',''],['Weight','w','kg'],['Drug in the bag','m','<span id="dr_ml"></span>'],['Bag volume','v','mL']]);
+$('drf').innerHTML='<div class="f"><label for="dr_u">Dose units</label><span><select id="dr_u">'+U.map((u,i)=>`<option value="${i}">${u[0]}</option>`).join('')+'</select></span></div>'+inp('dr_',[['Dose','x',''],['Weight<small id="wh_dr_w"></small>','w',WUB],['Drug in the bag','m','<span id="dr_ml"></span>'],['Bag volume','v','mL']]);
 $('drg').innerHTML=inp('dr_',[['Pump rate','p','mL/h']]);
+WB.push('dr_w');
 // drug per hour in bag units (mg or units) for a dose of 1
 const per=(u,w)=>(u[1]?w:1)*[1,60/1000,1,60][u[2]];
-const dr=()=>{const u=U[$('dr_u').value],x=gv('dr_x'),w=gv('dr_w'),m=gv('dr_m'),v=gv('dr_v'),q=gv('dr_p'),bw=u[1]&&ok(w)&&(w<20||w>350),k=bw?NaN:per(u,w),c=m>0&&v>0?m/v:NaN,R=x>=0?x*k/c:NaN;
+const dr=()=>{const u=U[$('dr_u').value],x=gv('dr_x'),w=num(kgv($('dr_w'))),m=gv('dr_m'),v=gv('dr_v'),q=gv('dr_p'),bw=u[1]&&ok(w)&&(w<20||w>350),k=bw?NaN:per(u,w),c=m>0&&v>0?m/v:NaN,R=x>=0?x*k/c:NaN;
 $('dr_w').closest('.f').hidden=!u[1];$('dr_ml').textContent=u[3];
 const D=x=>N(x,x<10?2:1);$('drr').innerHTML=line('Concentration',ok(c)?D(u[3]=='mg'&&c<1?c*1000:c):'—',u[3]=='mg'&&!(c>=1)?'mcg/mL':u[3]+'/mL')+line('Pump rate',ok(R)?N(R,1):'—','mL/h');
-$('drs').textContent=bw?'Enter a weight in kg from 20 to 350.':R>500?'That is over 500 mL/h. Check the units and the bag.':R>0&&R<1?'That is under 1 mL/h. Check the units, or ask for a more dilute bag.':'';
+$('drs').textContent=bw?`Weight should be ${wrng(20,350)}.`:R>500?'That is over 500 mL/h. Check the units and the bag.':R>0&&R<1?'That is under 1 mL/h. Check the units, or ask for a more dilute bag.':'';
 const y=q*c/k;$('drq').innerHTML=line('Dose',ok(y)?N(y,y<1?3:y<10?2:1):'—',u[0])};
 $('drf').oninput=$('drg').oninput=dr;$('drc').onclick=()=>{['x','w','m','v','p'].forEach(i=>$('dr_'+i).value='');dr()};dr()}
 // ---- complications
@@ -774,14 +784,14 @@ $('fm').addEventListener('input',e=>{const t=e.target;
  if(t.value=='.'&&from&&next(from)==t&&!from.value.includes('.')){t.value='';from.value+='.';const p=from;from=null;p.focus();p.setSelectionRange(9,9);go();return}
  from=null;const n=next(t);
  if(/^insert/.test(e.inputType||'')&&done[t.id]?.test(t.value)&&n&&!n.value){from=t;n.focus()}});
-const fill=(o,sp)=>{flush();cur=null;sample=false;S=sp?JSON.parse(JSON.stringify(sp)):{ino:{},mcs:{}};$('init').value=o._i||'';sup();all.forEach(e=>e.value=o[e.id]??def[e.id]??'');go()};
+const fill=(o,sp)=>{flush();cur=null;sample=false;S=sp?JSON.parse(JSON.stringify(sp)):{ino:{},mcs:{}};$('init').value=o._i||'';sup();all.forEach(e=>e.id=='wt'?setw(e,o.wt):e.value=o[e.id]??def[e.id]??'');whint();go()};
 $('ex').onclick=()=>{fill({hr:78,sbp:118,dbp:70,bsa:'2.00',hgb:12,sao:96,pas:62,ra:10,rvs:48,rvd:9,pasy:48,pad:22,pw:18},{ino:{Milrinone:{v:'0.25',u:'mcg/kg/min'}},mcs:{None:1}});sample=true;$('msg').textContent='Example numbers loaded, not a real patient, so they won’t save automatically. Press Clear before entering your own.'};
 $('clr').onclick=()=>{fill({});$('msg').textContent='';$('fm').scrollIntoView({block:'start'})};
 // saved studies live in this browser only
 const KEY='rhc-studies';
 const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
 const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch{return false}};
-const snap=()=>({_i:$('init').value.trim().toUpperCase(),_s:JSON.parse(JSON.stringify(S)),...Object.fromEntries(all.map(e=>[e.id,e.value.trim()]))});
+const snap=()=>({_i:$('init').value.trim().toUpperCase(),_s:JSON.parse(JSON.stringify(S)),...Object.fromEntries(all.map(e=>[e.id,e.id=='wt'?kgv(e):e.value.trim()]))});
 const same=d=>JSON.stringify(d)==JSON.stringify(snap());
 const empty=()=>{const d=snap();return!d._i&&!Object.keys(S.ino).length&&!Object.keys(S.mcs).length&&all.every(e=>d[e.id]==(def[e.id]??''))};
 let ask='';
@@ -815,7 +825,7 @@ $('list').onclick=e=>{const{o,d}=e.target.dataset;if(!o&&!d)return;const a=load(
 addEventListener('storage',list);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('rep').textContent);$('msg').textContent=$('rep').textContent.includes('—')?'Copied. Some values are still blank.':'Copied.'}catch{const s=getSelection();s.selectAllChildren($('rep'));$('msg').textContent='Couldn’t copy automatically. The report is selected, so copy it from there.'}};
 const ro=new ResizeObserver(()=>last&&draw(last));ro.observe($('tr'));sup();go();list();route();
-const st=window.claude?.hot;st?.snapshot?.(()=>({...Object.fromEntries(all.map(e=>[e.id,e.value])),_s:S,_i:$('init').value}));
+const st=window.claude?.hot;st?.snapshot?.(()=>({...Object.fromEntries(all.map(e=>[e.id,e.id=='wt'?kgv(e):e.value])),_s:S,_i:$('init').value}));
 const boot=d=>{if(d&&Object.keys(d).length)fill(d,d._s)};st?.ready?st.ready(boot):boot(st?.data);
 // ---- coronary drawings: a small 3D model (x patient left, y back, z head) projected at each angle
 {const add=(...v)=>v.reduce((p,q)=>p.map((c,i)=>c+q[i])),mul=(v,k)=>v.map(c=>c*k),dot=(a,b)=>a.reduce((s,c,i)=>s+c*b[i],0),nm=v=>mul(v,1/Math.hypot(...v)),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],D=Math.PI/180;
