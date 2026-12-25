@@ -396,13 +396,21 @@ const G=[['Patient',[['Heart rate',['hr'],'bpm'],['Systemic BP',['sbp','dbp'],'m
 let wu='kg';const LB=2.20462262,WB=[],WUB='<span class="wu" role="group" aria-label="Weight unit"><button type="button" data-wu="kg" aria-pressed="true">kg</button><button type="button" data-wu="lb" aria-pressed="false">lb</button></span>',isn=t=>/^(\d+\.?\d*|\.\d+)$/.test(t);
 const kgv=e=>{const t=e.value.trim();return e.dataset.sh&&e.dataset.sh===t?e.dataset.kg:wu=='lb'&&isn(t)?String(+(t/LB).toFixed(2)):t};
 const setw=(e,kg)=>{kg=String(kg??'').trim();e.value=wu=='lb'&&isn(kg)?String(+(kg*LB).toFixed(1)):kg;e.dataset.kg=kg;e.dataset.sh=e.value};
+// height works the same way, stored in cm
+let hu='cm';const HUB='<span class="wu" role="group" aria-label="Height unit"><button type="button" data-hu="cm" aria-pressed="true">cm</button><button type="button" data-hu="in" aria-pressed="false">in</button></span>';
+const cmv=e=>{const t=e.value.trim();return e.dataset.sh&&e.dataset.sh===t?e.dataset.cm:hu=='in'&&isn(t)?String(+(t*2.54).toFixed(1)):t};
+const setcm=(e,cm)=>{cm=String(cm??'').trim();e.value=hu=='in'&&isn(cm)?String(+(cm/2.54).toFixed(1)):cm;e.dataset.cm=cm;e.dataset.sh=e.value};
+const base=e=>e.id=='wt'?kgv(e):e.id=='ht'?cmv(e):e.value,put=(e,v)=>e.id=='wt'?setw(e,v):e.id=='ht'?setcm(e,v):e.value=v;
+const hhint=()=>{const c=cmv($('ht')),n=Math.round(c/1.27)/2;$('wh_ht').textContent=!isn(c)?'':hu=='in'?`${Math.floor(n/12)} ft ${n%12} in, ${N(+c,1)} cm`:c>=40&&c<=90?'Is that inches? Switch to in.':''};
+document.addEventListener('click',e=>{const u=e.target.dataset?.hu;if(u&&u!=hu){const c=cmv($('ht'));hu=u;setcm($('ht'),c);document.querySelectorAll('[data-hu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hu==u))}hhint()});
+document.addEventListener('input',hhint);
 const wrng=(a,b)=>wu=='kg'?`${a} to ${b} kg`:`${Math.round(a*LB)} to ${Math.round(b*LB)} lb`;
 const whint=()=>WB.forEach(i=>{const e=$(i),k=kgv(e),h=$('wh_'+i);if(h)h.textContent=wu=='lb'&&isn(k)?`${(+k).toFixed(1)} kg`:''});
 document.addEventListener('click',e=>{const u=e.target.dataset?.wu;if(u&&u!=wu){const k=WB.map(i=>kgv($(i)));wu=u;WB.forEach((i,n)=>setw($(i),k[n]));document.querySelectorAll('[data-wu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wu==u));if(WB.includes('m_wt'))patient();$('drf').dispatchEvent(new Event('input'))}whint()});
 document.addEventListener('input',whint);
 const names={sbp:'systolic',dbp:'diastolic',rvs:'systolic',rvd:'diastolic',pasy:'systolic',pad:'diastolic'};
 const ph={},def={vo:125,k:1.36};
-const row=([l,ids,u])=>`<div class="f"><label for="${ids[0]}">${l}${ids[0]=="sbp"||ids[0]=="pasy"?`<small id="m_${ids[0]}"></small>`:ids[0]=="wt"?'<small id="wh_wt"></small>':""}</label><span>${ids.map(i=>`<input id="${i}" inputmode="decimal" aria-label="${l} ${names[i]||''}" placeholder="${ph[i]||(names[i]||'').slice(0,3)}" value="${def[i]||''}">`).join('/')}${ids[0]=='wt'?WUB:`<i>${u}</i>`}</span></div>`;WB.push('wt');
+const row=([l,ids,u])=>`<div class="f"><label for="${ids[0]}">${l}${ids[0]=="sbp"||ids[0]=="pasy"?`<small id="m_${ids[0]}"></small>`:ids[0]=="wt"||ids[0]=="ht"?`<small id="wh_${ids[0]}"></small>`:""}</label><span>${ids.map(i=>`<input id="${i}" inputmode="decimal" aria-label="${l} ${names[i]||''}" placeholder="${ph[i]||(names[i]||'').slice(0,3)}" value="${def[i]||''}">`).join('/')}${ids[0]=='wt'?WUB:ids[0]=='ht'?HUB:`<i>${u}</i>`}</span></div>`;WB.push('wt');
 $('fm').innerHTML=`<section><div class="f"><label for="init"><b>Patient initials</b></label><span><input id="init" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" style="width:96px"></span></div></section><section class="sup"><h2>Support during the study</h2><div id="sup"></div><p class="n" id="hint" role="status"></p></section>`+G.map(([h,r,m])=>`<section><h2>${h}</h2>${r.map(row).join('')}${m?`<details><summary>${m[0]}</summary>${m[1].map(row).join('')}</details>`:''}</section>`).join('');
 const all=[...$('fm').querySelectorAll('input:not(#init)')];
 // support: name -> [prefix, unit, alternative unit]
@@ -418,7 +426,7 @@ $('fm').addEventListener('click',e=>{const b=e.target.closest('.ch button');if(!
  if(S[k][n])delete S[k][n];else if(n=='None')S[k]={None:1};else{delete S[k].None;S[k][n]={v:'',u:o[n]?o[n][1]:''}}
  sup();go();$('msg').textContent='';const id=k+'_'+n;if(S[k][n]&&$(id))$(id).focus();else document.querySelector(`.ch [data-k="${k}"][data-n="${n}"]`).focus()});
 $('fm').addEventListener('input',e=>{const{k,n}=e.target.dataset;if(!k)return;S[k][n][e.target.tagName=='SELECT'?'u':'v']=e.target.value});
-const val=i=>{const s=i=='wt'?kgv($(i)):$(i).value.trim();return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const val=i=>{const s=base($(i)).trim();return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
 const ok=Number.isFinite,f=(x,d=0)=>ok(x)?(+x.toFixed(d)+0).toFixed(d):'—';
 function calc(){
  const v={};all.forEach(e=>v[e.id]=val(e.id));const w=[];
@@ -958,14 +966,14 @@ $('fm').addEventListener('input',e=>{const t=e.target;
  if(t.value=='.'&&from&&next(from)==t&&!from.value.includes('.')){t.value='';from.value+='.';const p=from;from=null;p.focus();p.setSelectionRange(9,9);go();return}
  from=null;const n=next(t);
  if(/^insert/.test(e.inputType||'')&&done[t.id]?.test(t.value)&&n&&!n.value){from=t;n.focus()}});
-const fill=(o,sp)=>{flush();cur=null;sample=false;S=sp?JSON.parse(JSON.stringify(sp)):{ino:{},mcs:{}};$('init').value=o._i||'';sup();all.forEach(e=>e.id=='wt'?setw(e,o.wt):e.value=o[e.id]??def[e.id]??'');whint();go()};
+const fill=(o,sp)=>{flush();cur=null;sample=false;S=sp?JSON.parse(JSON.stringify(sp)):{ino:{},mcs:{}};$('init').value=o._i||'';sup();all.forEach(e=>put(e,o[e.id]??def[e.id]??''));whint();hhint();go()};
 $('ex').onclick=()=>{fill({hr:78,sbp:118,dbp:70,bsa:'2.00',hgb:12,sao:96,pas:62,ra:10,rvs:48,rvd:9,pasy:48,pad:22,pw:18},{ino:{Milrinone:{v:'0.25',u:'mcg/kg/min'}},mcs:{None:1}});sample=true;$('msg').textContent='Example numbers loaded, not a real patient, so they won’t save automatically. Press Clear before entering your own.'};
 $('clr').onclick=()=>{fill({});$('msg').textContent='';$('fm').scrollIntoView({block:'start'})};
 // saved studies live in this browser only
 const KEY='rhc-studies';
 const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
 const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch{return false}};
-const snap=()=>({_i:$('init').value.trim().toUpperCase(),_s:JSON.parse(JSON.stringify(S)),...Object.fromEntries(all.map(e=>[e.id,e.id=='wt'?kgv(e):e.value.trim()]))});
+const snap=()=>({_i:$('init').value.trim().toUpperCase(),_s:JSON.parse(JSON.stringify(S)),...Object.fromEntries(all.map(e=>[e.id,base(e).trim()]))});
 const same=d=>JSON.stringify(d)==JSON.stringify(snap());
 const empty=()=>{const d=snap();return!d._i&&!Object.keys(S.ino).length&&!Object.keys(S.mcs).length&&all.every(e=>d[e.id]==(def[e.id]??''))};
 let ask='';
@@ -999,7 +1007,7 @@ $('list').onclick=e=>{const{o,d}=e.target.dataset;if(!o&&!d)return;const a=load(
 addEventListener('storage',list);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('rep').textContent);$('msg').textContent=$('rep').textContent.includes('—')?'Copied. Some values are still blank.':'Copied.'}catch{const s=getSelection();s.selectAllChildren($('rep'));$('msg').textContent='Couldn’t copy automatically. The report is selected, so copy it from there.'}};
 const ro=new ResizeObserver(()=>last&&draw(last));ro.observe($('tr'));sup();go();list();route();
-const st=window.claude?.hot;st?.snapshot?.(()=>({...Object.fromEntries(all.map(e=>[e.id,e.id=='wt'?kgv(e):e.value])),_s:S,_i:$('init').value}));
+const st=window.claude?.hot;st?.snapshot?.(()=>({...Object.fromEntries(all.map(e=>[e.id,base(e)])),_s:S,_i:$('init').value}));
 const boot=d=>{if(d&&Object.keys(d).length)fill(d,d._s)};st?.ready?st.ready(boot):boot(st?.data);
 // ---- coronary drawings: a small 3D model (x patient left, y back, z head) projected at each angle
 {const add=(...v)=>v.reduce((p,q)=>p.map((c,i)=>c+q[i])),mul=(v,k)=>v.map(c=>c*k),dot=(a,b)=>a.reduce((s,c,i)=>s+c*b[i],0),nm=v=>mul(v,1/Math.hypot(...v)),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],D=Math.PI/180;
