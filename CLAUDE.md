@@ -14,3 +14,5 @@ Structure: a main screen (`#home`) links to sections. `SEC` lists each section a
 Andrew wants: calculator and reference together under Right heart cath; wires with catheters; medications with the contrast limit; mechanical support as its own section; angiographic views as a simple reference, not interactive.
 
 Every dose, size and cutoff needs a source, linked at the bottom of its page. Recheck the dose math against the drug labels after any change to `MD`.
+
+`sw.js` (site only) keeps a copy for use without a signal; it always tries the network first. The main screen search builds its index from the headings and item names on the pages, so new content is found without extra work; `ALSO` adds nicknames. The view drawings come from a small 3D model in the script.
