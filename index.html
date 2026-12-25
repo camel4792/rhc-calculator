@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RHC Calc"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#123a6b">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<style>body{margin:0}</style>
+<title>Right heart cath calculator</title>
+<meta name="description" content="Right heart catheterization (RHC) hemodynamics calculator. Enter inotropes and mechanical support such as LVAD or Impella, vitals, hemoglobin, saturations and RA, RV, PA and wedge pressures to get MAP, TPG, PVR, SVR, PAPi and assumed Fick cardiac output and index, then copy the finished report, which ends with a drafted interpretation of filling pressures, pulmonary hypertension and output. Equations are listed at the bottom for hand calculation. Shows a blue pressure trace drawn from the entered numbers.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1826);--ink:light-dark(#10243a,#e8f0f8);--soft:light-dark(#4c6075,#a5b8cb);--line:light-dark(#8295a8,#5a7088);--rule:light-dark(#d5dde5,#26394d);--red:light-dark(#b3202f,#ff8b90);--blue:light-dark(#174a86,#8fc1f7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:auto}
+header{background:#123a6b;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.5rem);padding-bottom:14px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0 0 10px}
+svg{display:block;width:100%;height:190px}svg text{font:600 13px Figtree,system-ui,sans-serif;fill:#fff}
+header p{margin:6px 0 0;font-size:13px;color:#c5d9f0}
+main{padding-block:26px 48px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+h2{font-size:19px;margin:0 0 8px}section+section{margin-top:26px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:5px 0}
+.f>span:last-child{display:flex;align-items:center;gap:6px}
+input{width:68px;height:44px;font:600 17px Figtree,system-ui,sans-serif;text-align:center;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px}
+input::placeholder{color:var(--soft);font-weight:400;font-size:14px}
+i{font-style:normal;color:var(--soft);font-size:14px;width:62px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+details{border-top:1px solid var(--rule);margin-top:6px}summary{min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:600;cursor:pointer}
+button{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}
+#copy{background:#123a6b;border-color:#5b8cc4;color:#fff}
+.nx{display:none;width:62px;padding:0;background:#123a6b;border-color:#5b8cc4;color:#fff}.f:focus-within .nx{display:block}.f:focus-within i{display:none}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.ch button{padding:0 14px;font-weight:500}.ch button[aria-pressed=true]{background:#123a6b;border-color:#5b8cc4;color:#fff;font-weight:600}
+h3{font-size:16px;font-weight:600;margin:12px 0 0}.sup i,.sup .nx{width:82px}.sup .f:last-child{margin-bottom:6px}
+select{height:44px;font:400 16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.wide{width:min(210px,48vw);text-align:left;padding:0 10px}
+.b{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+dl{margin:0;border-top:2px solid var(--ink)}
+dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule)}
+dt{font-weight:600}dt small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+dd{margin:0;font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}dd small{font-size:14px;font-weight:500;color:var(--soft)}
+.eq{margin-top:40px!important}.eq dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 clamp(24px,4vw,56px)}
+.eq dl div{grid-template-columns:7.5em minmax(0,1fr)}.eq dd{font-size:17px;font-weight:600}.eq dd small{display:block;font-size:13px;font-weight:400}
+label small{display:block;font-weight:700;color:var(--blue)}
+#warn{color:var(--red);font-weight:600;margin:0 0 12px;padding:0;list-style:none}
+pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;border:1px solid var(--rule);border-radius:6px;padding:14px}
+.n{font-size:13px;color:var(--soft)}
+@media(max-width:680px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head><body>
+<header class="band"><div class="in"><h1>Right heart cath calculator</h1>
+<svg id="tr" role="img" aria-label="Schematic pressure trace through RA, RV, PA and wedge"></svg>
+<p>Schematic trace, scaled to the pressures you enter. Dashed means not entered yet.</p></div></header>
+<main class="band"><div class="in cols"><form id="fm" autocomplete="off"></form>
+<div><section><h2>Calculated</h2><ul id="warn" role="status"></ul><dl id="out"></dl></section>
+<section><h2 id="rh">Report</h2><pre id="rep"></pre><div class="b"><button type="button" id="copy">Copy report</button><button type="button" id="ex">Load example</button><button type="button" id="clr">Clear</button></div><p class="n" id="msg" role="status"></p>
+<p class="n">PVR and SVR use the Fick output. Assumed VO₂ can differ substantially from measured VO₂. Nothing you type is saved. Verify results before charting.</p></section></div></div>
+<section class="in eq"><h2>Equations for doing it by hand</h2><dl>
+<div><dt>MAP</dt><dd>(SBP + 2 × DBP) ÷ 3<small>mmHg</small></dd></div>
+<div><dt>Mean PA</dt><dd>(PA systolic + 2 × PA diastolic) ÷ 3<small>mmHg</small></dd></div>
+<div><dt>TPG</dt><dd>mean PA − PCWP<small>mmHg</small></dd></div>
+<div><dt>PVR</dt><dd>(mean PA − PCWP) ÷ CO<small>Wood units; × 80 for dynes·sec/cm⁵</small></dd></div>
+<div><dt>SVR</dt><dd>80 × (MAP − RA) ÷ CO<small>dynes·sec/cm⁵</small></dd></div>
+<div><dt>PAPi</dt><dd>(PA systolic − PA diastolic) ÷ RA<small>no units</small></dd></div>
+<div><dt>Assumed VO₂</dt><dd>125 × BSA<small>mL/min</small></dd></div>
+<div><dt>Fick CO</dt><dd>VO₂ ÷ (Hgb × 1.36 × 10 × (SaO₂ − PA sat))<small>L/min; saturations as decimals, so 96% is 0.96</small></dd></div>
+<div><dt>Fick CI</dt><dd>CO ÷ BSA<small>L/min/m²</small></dd></div>
+<div><dt>BSA (Mosteller)</dt><dd>√(height in cm × weight in kg ÷ 3600)<small>m²</small></dd></div>
+</dl></section>
+<section class="in eq"><h2>Cutoffs behind the interpretation</h2><dl>
+<div><dt>Right-sided filling</dt><dd>RA above 8 is elevated<small>mmHg; below 0 is low</small></dd></div>
+<div><dt>Left-sided filling</dt><dd>PCWP above 15 is elevated<small>mmHg; below 4 is low</small></dd></div>
+<div><dt>Pulmonary hypertension</dt><dd>Mean PA above 20<small>mmHg</small></dd></div>
+<div><dt>Severity by mean PA</dt><dd>Mild 21–30, moderate 31–40, severe above 40<small>mmHg</small></dd></div>
+<div><dt>Pre-capillary</dt><dd>PCWP 15 or less, PVR above 2</dd></div>
+<div><dt>Isolated post-capillary</dt><dd>PCWP above 15, PVR 2 or less</dd></div>
+<div><dt>Combined</dt><dd>PCWP above 15, PVR above 2</dd></div>
+<div><dt>Cardiac output</dt><dd>Below 4 is low, 4–8 normal, above 8 high<small>L/min</small></dd></div>
+<div><dt>Cardiac index</dt><dd>Below 2.3 is low, 2.3–2.7 borderline, up to 4.0 normal, above 4.0 high<small>L/min/m²</small></dd></div>
+</dl><p class="n">Values are rounded as shown in the report before a cutoff is applied. The interpretation is a draft for you to confirm.</p></section></main>
+<script>{
+const $=x=>document.getElementById(x);
+const G=[['Patient',[['Heart rate',['hr'],'bpm'],['Systemic BP',['sbp','dbp'],'mmHg'],['BSA',['bsa'],'m²'],['Hemoglobin',['hgb'],'g/dL'],['SaO₂',['sao'],'%'],['PA sat',['pas'],'%']],
+['Work out BSA from height and weight',[['Height',['ht'],'cm'],['Weight',['wt'],'kg']]]],
+['Pressures',[['RA mean',['ra'],'mmHg'],['RV',['rvs','rvd'],'mmHg'],['PA',['pasy','pad'],'mmHg'],['PCWP mean',['pw'],'mmHg']],
+['Measured means and Fick assumptions',[['Measured MAP',['mapm'],'mmHg'],['Measured mean PA',['mpam'],'mmHg'],['Assumed VO₂',['vo'],'mL/min/m²'],['O₂ constant',['k'],'mL/g']]]]];
+const names={sbp:'systolic',dbp:'diastolic',rvs:'systolic',rvd:'diastolic',pasy:'systolic',pad:'diastolic'};
+const ph={mapm:'auto',mpam:'auto'},def={vo:125,k:1.36};
+const row=([l,ids,u])=>`<div class="f"><label for="${ids[0]}">${l}${ids[0]=="sbp"||ids[0]=="pasy"?`<small id="m_${ids[0]}"></small>`:""}</label><span>${ids.map(i=>`<input id="${i}" inputmode="decimal" aria-label="${l} ${names[i]||''}" placeholder="${ph[i]||(names[i]||'').slice(0,3)}" value="${def[i]||''}">`).join('/')}<i>${u}</i><button type="button" class="nx" tabindex="-1">Next</button></span></div>`;
+$('fm').innerHTML=`<section class="sup"><h2>Support during the study</h2><div id="sup"></div><p class="n" id="hint" role="status"></p></section>`+G.map(([h,r,[s,x]])=>`<section><h2>${h}</h2>${r.map(row).join('')}<details><summary>${s}</summary>${x.map(row).join('')}</details></section>`).join('');
+const all=[...document.querySelectorAll('input')];
+// support: name -> [prefix, unit, alternative unit]
+const SUP=[['ino','Inotropes',{Milrinone:['','mcg/kg/min'],Dobutamine:['','mcg/kg/min'],Dopamine:['','mcg/kg/min'],Epinephrine:['','mcg/kg/min','mcg/min'],Norepinephrine:['','mcg/kg/min','mcg/min'],Other:0}],
+['mcs','Mechanical support',{LVAD:['','rpm'],Impella:['P-',''],IABP:['1:',''],'VA-ECMO':['','L/min'],Other:0}]];
+let S={ino:{},mcs:{}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+function sup(){$('sup').innerHTML=SUP.map(([k,t,o])=>`<h3>${t}</h3><div class="ch" role="group" aria-label="${t}">${['None',...Object.keys(o)].map(n=>`<button type="button" data-k="${k}" data-n="${n}" aria-pressed="${!!S[k][n]}">${n}</button>`).join('')}</div>`+Object.keys(o).filter(n=>S[k][n]).map(n=>{const d=o[n],x=S[k][n],id=k+'_'+n;
+ return`<div class="f"><label for="${id}">${n=='Other'?'Other, with dose or setting':n=='Impella'?'Impella P-level':n=='IABP'?'IABP ratio':n=='LVAD'?'LVAD speed':n=='VA-ECMO'?'VA-ECMO flow':n+' dose'}</label><span>${d?d[0]:''}<input id="${id}" data-k="${k}" data-n="${n}" ${d?'inputmode="decimal"':'class="wide"'} value="${esc(x.v)}">${!d?'':d[2]?`<select id="${id}_u" data-k="${k}" data-n="${n}" aria-label="${n} unit">${[d[1],d[2]].map(u=>`<option${u==x.u?' selected':''}>${u}</option>`).join('')}</select>`:`<i>${d[1]}</i><button type="button" class="nx" tabindex="-1">Next</button>`}</span></div>`}).join('')).join('');
+ $('hint').textContent=S.mcs['VA-ECMO']?'On VA-ECMO, Fick output, PVR and SVR may not be valid. If flow is non-pulsatile, enter a measured MAP under Pressures.':S.mcs.LVAD||S.mcs.Impella?'If the pulse is weak or absent, enter a measured MAP under Pressures instead of systolic and diastolic.':''}
+const sline=(k,o)=>S[k].None?'None':Object.keys(o).filter(n=>S[k][n]).map(n=>{const x=S[k][n],v=x.v.trim(),d=o[n];return n=='Other'?v||'Other —':v?`${n} ${d[0]}${v}${x.u?' '+x.u:''}`:n}).join(', ')||'—';
+$('fm').addEventListener('click',e=>{const b=e.target.closest('.ch button');if(!b)return;const{k,n}=b.dataset,o=SUP.find(x=>x[0]==k)[2];
+ if(S[k][n])delete S[k][n];else if(n=='None')S[k]={None:1};else{delete S[k].None;S[k][n]={v:'',u:o[n]?o[n][1]:''}}
+ sup();go();$('msg').textContent='';const id=k+'_'+n;if(S[k][n]&&$(id))$(id).focus();else document.querySelector(`.ch [data-k="${k}"][data-n="${n}"]`).focus()});
+$('fm').addEventListener('input',e=>{const{k,n}=e.target.dataset;if(!k)return;S[k][n][e.target.tagName=='SELECT'?'u':'v']=e.target.value});
+const val=i=>{const s=$(i).value.trim();return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const ok=Number.isFinite,f=(x,d=0)=>ok(x)?(+x.toFixed(d)+0).toFixed(d):'—';
+function calc(){
+ const v={};all.forEach(e=>v[e.id]=val(e.id));const w=[];
+ all.forEach(e=>{if(e.value.trim()&&!ok(v[e.id]))w.push(`${e.getAttribute('aria-label').trim()}: enter a number`)});
+ for(const [a,b,n] of [['sbp','dbp','Systemic'],['rvs','rvd','RV'],['pasy','pad','PA']])if(v[a]<v[b]){w.push(n+' systolic is below diastolic');v[a]=v[b]=NaN}
+ for(const [i,n] of [['sao','SaO₂'],['pas','PA sat']])if(v[i]>100||v[i]<=1){w.push(n+' should be a percent, such as 65');v[i]=NaN}
+ for(const [i,n] of [['bsa','BSA'],['hgb','Hemoglobin'],['vo','VO₂'],['k','O₂ constant']])if(v[i]<=0){w.push(n+' must be above zero');v[i]=NaN}
+ const mean=(m,s,d)=>$(m).value.trim()?v[m]:(s+2*d)/3;
+ const map=mean('mapm',v.sbp,v.dbp),mpa=mean('mpam',v.pasy,v.pad),tpg=mpa-v.pw;
+ if(tpg<0)w.push('Wedge is above mean PA, so TPG and PVR are negative. Recheck the pressures');
+ let ci=v.vo/(v.hgb*v.k*10*(v.sao-v.pas)/100);
+ if(v.sao<=v.pas){w.push('PA sat must be below SaO₂ to calculate Fick');ci=NaN}
+ const co=ci*v.bsa;
+ if(v.ra<=0)w.push('PAPi needs an RA pressure above zero');
+ return{v,w,map,mpa,tpg,ci,co,pvr:tpg/co,svr:80*(map-v.ra)/co,papi:v.ra>0?(v.pasy-v.pad)/v.ra:NaN}}
+function report(r){const v=r.v,p=(s,d)=>`${f(s)}/${f(d)}`;return[
+...SUP.map(([k,t,o])=>`${t}: ${sline(k,o)}`),`HR: ${f(v.hr)} bpm`,!ok(v.sbp)&&!ok(v.dbp)&&ok(v.mapm)?`BP: MAP ${f(r.map)} mmHg`:`BP: ${p(v.sbp,v.dbp)} mmHg (MAP ${f(r.map)})`,`BSA: ${f(v.bsa,2)} m²`,`Hgb: ${f(v.hgb,1)} g/dL`,`SaO2: ${f(v.sao,1)}%`,`PA sat: ${f(v.pas,1)}%`,
+`RA: ${f(v.ra)} mmHg`,`RV: ${p(v.rvs,v.rvd)} mmHg`,`PA: ${p(v.pasy,v.pad)} mmHg (mean ${f(r.mpa)})`,`PCWP: ${f(v.pw)} mmHg`,
+`TPG: ${f(r.tpg)} mmHg`,`PVR: ${f(r.pvr,1)} WU`,`SVR: ${f(r.svr)} dynes·sec/cm⁵`,`PAPi: ${f(r.papi,1)}`,
+`Fick CO: ${f(r.co,2)} L/min`,`Fick CI: ${f(r.ci,2)} L/min/m²`,'','Interpretation:',...(interp(r).length?interp(r).map(x=>'- '+x):['—'])].join('\n')}
+function interp(r){const v=r.v,o=[],st=(x,lo,hi)=>x>hi?'Elevated':x<lo?'Low':'Normal';
+ if(ok(v.ra)&&ok(v.pw)){const R=st(Math.round(v.ra),0,8),L=st(Math.round(v.pw),4,15);
+  o.push(R==L?`${R} left- and right-sided cardiac filling pressures`:`${L} left-sided and ${R.toLowerCase()} right-sided cardiac filling pressures`)}
+ const m=+f(r.mpa),p=+f(r.pvr,1),w=+f(v.pw);
+ if(ok(m)&&m<=20)o.push(`No pulmonary hypertension (mean PA ${m} mmHg)`);
+ else if(ok(m)&&ok(p)&&ok(w)&&r.tpg>=0){const g=m>40?'Severe':m>30?'Moderate':'Mild';
+  const k=w>15?(p>2?'combined pre- and post-capillary pulmonary hypertension':'isolated post-capillary pulmonary hypertension'):p>2?'pre-capillary pulmonary hypertension':'pulmonary hypertension, unclassified, with normal PVR and wedge';
+  o.push(`${g} ${k} (mean PA ${m} mmHg, PVR ${f(r.pvr,1)} WU, PCWP ${w} mmHg)`)}
+ if(ok(r.co)&&ok(r.ci)){const C=st(+f(r.co,2),4,8).replace('Elevated','High'),c=+f(r.ci,2),I=c>=2.3&&c<=2.7?'Borderline':st(c,2.5,4).replace('Elevated','High');
+  o.push((C==I?`${C} cardiac output and index`:`${C} cardiac output and ${I.toLowerCase()} index`)+` by Fick (CI ${f(r.ci,2)} L/min/m²)`)}
+ return o}
+function draw(r){
+ const s=$('tr'),W=s.clientWidth||340,H=190,q=W/4,v=r.v,L=[['RA',[v.ra],[5]],['RV',[v.rvs,v.rvd],[25,4]],['PA',[v.pasy,v.pad],[25,10]],['PCWP',[v.pw],[9]]];
+ const P=L.map(([n,a,d])=>a.every(ok)?a:d),top=Math.max(40,...P.flat())*1.08,y=x=>H-14-Math.max(0,x)/top*(H-56);
+ const g=(x,c,z)=>Math.exp(-(((x-c)/z)**2));
+ const wave=(i,t)=>{const a=P[i];if(i==0||i==3)return a[0]+a[0]*.18*(g(t,.2,.08)+.9*g(t,.65,.1)-.45);
+  const h=a[0]-a[1];if(i==1)return a[1]+h*(t<.12?0:t<.24?Math.sin((t-.12)/.12*1.571):t<.42?1:t<.54?Math.cos((t-.42)/.12*1.571):0);
+  return a[1]+h*(t<.1?0:t<.28?Math.sin((t-.1)/.18*1.571):t<.5?1-.5*(t-.28)/.22:t<.56?.5+.08*Math.sin((t-.5)/.06*3.14):.5*(1-(t-.56)/.44))};
+ let o='';const st=top>90?40:20;for(let k=0;k<top/1.08;k+=st)o+=`<path d="M0 ${y(k)}H${W}" stroke="#3d6596"/>`;
+ L.forEach(([n,a],i)=>{const on=a.every(ok);let d='';for(let j=0;j<=120;j++){const u=j/120;d+=(j?'L':'M')+(i*q+5+u*(q-10)).toFixed(1)+' '+y(wave(i,u*2.999%1)).toFixed(1)}
+ o+=`<path d="${d}" fill="none" stroke="${on?'#fff':'#8db4e0'}" stroke-width="2.5" stroke-linejoin="round" ${on?'':'stroke-dasharray="3 5"'}/><text x="${i*q+5}" y="15">${n}</text><text x="${i*q+5}" y="32">${on?a.map(x=>f(x)).join('/'):''}</text>`});
+ s.innerHTML=o}
+let last;
+function go(){const r=last=calc();$('warn').innerHTML=r.w.map(x=>`<li>${x}</li>`).join('');
+ $('out').innerHTML=[['MAP',$('mapm').value.trim()?'measured':'',f(r.map),'mmHg'],['Mean PA',$('mpam').value.trim()?'measured':'',f(r.mpa),'mmHg'],['TPG','',f(r.tpg),'mmHg'],['PVR','',f(r.pvr,1),'WU'],['SVR','',f(r.svr),'dynes·sec/cm⁵'],['PAPi','',f(r.papi,1),''],['Fick CO','',f(r.co,2),'L/min'],['Fick CI','',f(r.ci,2),'L/min/m²']].map(([a,b,c,u])=>`<div><dt>${a}${b?`<small>${b}</small>`:''}</dt><dd>${c} <small>${u}</small></dd></div>`).join('');
+ $('m_sbp').textContent='MAP '+f(r.map);$('m_pasy').textContent='Mean '+f(r.mpa);$('rep').textContent=report(r);draw(r)}
+$('fm').addEventListener('input',e=>{$('msg').textContent='';if(e.target.id=='ht'||e.target.id=='wt'){const h=val('ht'),w=val('wt');$('bsa').value=h>0&&w>0?Math.sqrt(h*w/3600).toFixed(2):''}else if(e.target.id=='bsa')$('ht').value=$('wt').value='';go()});
+$('fm').addEventListener('submit',e=>e.preventDefault());
+const vis=()=>[...$('fm').querySelectorAll('input')].filter(x=>!x.closest('details:not([open])'));
+const next=e=>{const l=vis();return l[l.indexOf(e)+1]};
+const step=e=>{const n=next(e);if(n){n.focus();n.select()}else{e.blur();$('rh').scrollIntoView({block:'start'})}};
+let cur=all[0],from=null;
+$('fm').addEventListener('focusin',e=>{if(e.target.matches('input'))cur=e.target});
+$('fm').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('input')){e.preventDefault();step(e.target)}});
+$('fm').addEventListener('pointerdown',e=>{if(e.target.matches('.nx'))e.preventDefault()});
+$('fm').addEventListener('mousedown',e=>{if(e.target.matches('.nx'))e.preventDefault()});
+$('fm').addEventListener('click',e=>{if(e.target.matches('.nx'))step(cur)});
+// a field is finished once no further digit would make sense
+const big=/^([3-9]\d|\d{3}|\d+\.\d)$/,two=/^(\d{2}|\d+\.\d)$/,sat=/^([2-9]\d|100|\d\d\.\d)$/;
+const done={hr:big,sbp:big,dbp:big,rvs:big,pasy:big,rvd:two,pad:two,ra:two,sao:sat,pas:sat,hgb:/^\d{1,2}\.\d$/,bsa:/^\d\.\d\d$/};
+$('fm').addEventListener('input',e=>{const t=e.target;
+ if(t.value=='.'&&from&&next(from)==t&&!from.value.includes('.')){t.value='';from.value+='.';const p=from;from=null;p.focus();p.setSelectionRange(9,9);go();return}
+ from=null;const n=next(t);
+ if(/^insert/.test(e.inputType||'')&&done[t.id]?.test(t.value)&&n&&!n.value){from=t;n.focus()}});
+const fill=(o,sp)=>{S=sp||{ino:{},mcs:{}};sup();all.forEach(e=>e.value=o[e.id]??def[e.id]??'');go()};
+$('ex').onclick=()=>{fill({hr:78,sbp:118,dbp:70,bsa:'2.00',hgb:12,sao:96,pas:62,ra:10,rvs:48,rvd:9,pasy:48,pad:22,pw:18},{ino:{Milrinone:{v:'0.25',u:'mcg/kg/min'}},mcs:{None:1}});$('msg').textContent='Example numbers loaded, not a real patient. Press Clear before entering your own.'};
+$('clr').onclick=()=>{fill({});$('msg').textContent='';$('fm').scrollIntoView({block:'start'})};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('rep').textContent);$('msg').textContent=$('rep').textContent.includes('—')?'Copied. Some values are still blank.':'Copied.'}catch{const s=getSelection();s.selectAllChildren($('rep'));$('msg').textContent='Couldn’t copy automatically. The report is selected, so copy it from there.'}};
+const ro=new ResizeObserver(()=>last&&draw(last));ro.observe($('tr'));sup();go();
+const st=window.claude?.hot;st?.snapshot?.(()=>({...Object.fromEntries(all.map(e=>[e.id,e.value])),_s:S}));
+const boot=d=>{if(d&&Object.keys(d).length)fill(d,d._s)};st?.ready?st.ready(boot):boot(st?.data);
+}</script>
+
+</body></html>

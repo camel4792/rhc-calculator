@@ -1,0 +1,8 @@
+`index.html` is the single original of the calculator. Its Claude artifact copy is https://claude.ai/artifact/LStmSR1uSFGm1BrUEXuYmF. Andrew wants the two to always match.
+
+For any change:
+1. Pull `main` first, so edits made on GitHub are kept.
+2. Edit `index.html`, test it, commit and push to `main`. GitHub Pages publishes from there.
+3. Run `python3 build_artifact.py OUTPUT.html` and publish the output to the artifact URL above.
+
+Never edit the artifact copy directly. If the artifact was changed elsewhere, bring that change into `index.html` first.
