@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="RHC Calc"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cath Lab"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#123a6b">
 <link rel="apple-touch-icon" href="icon-heart.png"><link rel="icon" href="icon-heart.png"><link rel="manifest" href="manifest.json">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
@@ -16,8 +16,8 @@ const check=async()=>{if(busy||document.hidden)return;busy=true;try{
 }catch{}busy=false};
 addEventListener('load',check);document.addEventListener('visibilitychange',check);
 }</script>
-<title>Right heart cath calculator</title>
-<meta name="description" content="Right heart catheterization (RHC) hemodynamics calculator. Enter inotropes and mechanical support such as LVAD or Impella, vitals, hemoglobin, saturations and RA, RV, PA and wedge pressures, plus thermodilution output and index from the lab, to get MAP, TPG, PVR, SVR, PAPi and assumed Fick cardiac output and index, then copy the finished report or save the study on the device under patient initials, which ends with a drafted interpretation of filling pressures, pulmonary hypertension and output. A Reference tab lists the equations and the cutoffs used. Shows a blue pressure trace drawn from the entered numbers.">
+<title>Cath lab</title>
+<meta name="description" content="Pocket cath lab reference with a right heart catheterization (RHC) calculator, a searchable list of guidewires and drawings of catheter shapes. Enter inotropes and mechanical support such as LVAD or Impella, vitals, hemoglobin, saturations and RA, RV, PA and wedge pressures, plus thermodilution output and index from the lab, to get MAP, TPG, PVR, SVR, PAPi and assumed Fick cardiac output and index, then copy the finished report or save the study on the device under patient initials, which ends with a drafted interpretation of filling pressures, pulmonary hypertension and output. A Reference tab lists the equations and the cutoffs used. Shows a blue pressure trace drawn from the entered numbers.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1826);--ink:light-dark(#10243a,#e8f0f8);--soft:light-dark(#4c6075,#a5b8cb);--line:light-dark(#8295a8,#5a7088);--rule:light-dark(#d5dde5,#26394d);--red:light-dark(#b3202f,#ff8b90);--blue:light-dark(#174a86,#8fc1f7)}
@@ -28,7 +28,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1180px;margin:auto}
 header{background:#123a6b;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.5rem);padding-bottom:4px}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:#123a6b}nav .in{display:flex;gap:24px;border-bottom:1px solid #3d6596}nav button{border:0;border-radius:0;padding:0 2px;color:#c5d9f0;border-bottom:3px solid transparent;margin-bottom:-1px}nav button[aria-selected=true]{color:#fff;border-bottom-color:#fff}nav :focus-visible{outline-color:#fff;outline-offset:-3px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:#123a6b}nav .in{display:flex;gap:clamp(12px,4vw,24px);border-bottom:1px solid #3d6596}nav button{flex:none;border:0;border-radius:0;padding:0 2px;color:#c5d9f0;border-bottom:3px solid transparent;margin-bottom:-1px}nav button[aria-selected=true]{color:#fff;border-bottom-color:#fff}nav :focus-visible{outline-color:#fff;outline-offset:-3px}
 .trace{background:#123a6b;color:#fff;padding-block:14px}
 h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0 0 10px}
 svg{display:block;width:100%;height:190px}svg text{font:600 13px Figtree,system-ui,sans-serif;fill:#fff}
@@ -62,14 +62,28 @@ label small{display:block;font-weight:700;color:var(--blue)}
 #warn{color:var(--red);font-weight:600;margin:0 0 12px;padding:0;list-style:none}
 pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;border:1px solid var(--rule);border-radius:6px;padding:14px}
 .n{font-size:13px;color:var(--soft)}
+/* equipment pages */
+.eqp h2{font-size:22px;line-height:1.2}.eqp section+section{margin-top:36px}.eqp p{max-width:68ch;margin:0 0 12px}
+.eqp svg text{fill:var(--ink);font-size:14px;font-weight:500}.anat{height:auto!important;max-width:520px;margin-top:6px}.how{border:0;margin:0}.how h2{margin:0}.how summary{color:var(--ink);list-style:none;gap:8px}.how summary::after{content:"Show";font-size:15px;color:var(--blue)}.how[open] summary::after{content:"Hide"}.how summary::-webkit-details-marker{display:none}
+#wq{width:100%;max-width:420px;text-align:left;padding:0 14px;font-weight:400;font-size:16px}
+.ch.sc{margin:12px 0}
+.it{border-top:1px solid var(--rule);margin:0}.it:last-child{border-bottom:1px solid var(--rule)}
+.it summary{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:2px 14px;align-items:center;padding:10px 0;color:var(--ink);list-style:none}.it summary::-webkit-details-marker{display:none}
+.it b{font-size:17px}.it summary small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.ld{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.ld u{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--rule);overflow:hidden;text-decoration:none}.ld u u{margin:0;background:var(--c)}
+.it p{margin:0 0 8px;font-size:16px}.it .sp{font-size:14px;color:var(--soft);padding-bottom:6px}.it .w{color:var(--red);font-weight:600}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 36px}
+.ct{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--rule)}.ct svg{width:128px;height:138px}.ct h3{margin:0 0 4px;font-size:18px}.ct p{font-size:15px;margin:0 0 6px}.ct .w{color:var(--red)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{border-bottom:2px solid var(--ink)}
+.eqp a{color:var(--blue)}.src{font-size:13px;color:var(--soft)}
 /* Home screen app: title and tabs stay put and only the panel scrolls, so nothing slides under the status bar blur. */
 @media(display-mode:standalone){html,body{overflow:hidden}:root{height:100vh;padding-bottom:0}body{height:100%;display:flex;flex-direction:column}header,nav{flex:none}header{padding-top:calc(env(safe-area-inset-top,0px) + 36px)}h1{font-size:22px;margin-bottom:2px}nav{position:relative;top:0}
-#calc,#ref{flex:1;overflow:hidden auto;overscroll-behavior:contain;scroll-padding-top:12px}main{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}}
+[role=tabpanel]{flex:1;overflow:hidden auto;overscroll-behavior:contain;scroll-padding-top:12px}main{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:680px){.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head><body>
-<header class="band"><div class="in"><h1>Right heart cath calculator</h1></div></header>
-<nav class="band"><div class="in" role="tablist" aria-label="Sections"><button type="button" role="tab" id="t_calc" aria-controls="calc" aria-selected="true">Calculator</button><button type="button" role="tab" id="t_ref" aria-controls="ref" aria-selected="false" tabindex="-1">Reference</button></div></nav>
+<header class="band"><div class="in"><h1>Cath lab</h1></div></header>
+<nav class="band"><div class="in" role="tablist" aria-label="Sections"><button type="button" role="tab" id="t_calc" aria-controls="calc" aria-selected="true">Calculator</button><button type="button" role="tab" id="t_wires" aria-controls="wires" aria-selected="false" tabindex="-1">Wires</button><button type="button" role="tab" id="t_caths" aria-controls="caths" aria-selected="false" tabindex="-1">Catheters</button><button type="button" role="tab" id="t_ref" aria-controls="ref" aria-selected="false" tabindex="-1">Reference</button></div></nav>
 <div id="calc" role="tabpanel" aria-labelledby="t_calc"><div class="band trace"><div class="in">
 <svg id="tr" role="img" aria-label="Schematic pressure trace through RA, RV, PA and wedge"></svg>
 <p>Schematic trace, scaled to the pressures you enter. Faint means not entered yet.</p></div></div>
@@ -78,16 +92,44 @@ pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;bor
 <section><h2 id="rh">Report</h2><pre id="rep"></pre><div class="b"><button type="button" id="copy">Copy report</button><button type="button" id="save">Save study</button><button type="button" id="ex">Load example</button><button type="button" id="clr">Clear</button></div><p class="n" id="msg" role="status"></p>
 <p class="n">PVR and SVR use the Fick output. Assumed VO₂ can differ substantially from measured VO₂. Initials stay out of the copied report. Verify results before charting.</p></section>
 <section><h2>Saved studies</h2><ul id="list"></ul><p class="n">A study saves by itself once every number is in, and edits update that entry while the initials and most of the numbers stay the same. Press Clear before the next patient. Saved only on this device, in this browser or app. Anyone who can open it here can see them. Clearing website data or removing the app deletes them.</p></section></div></div></main></div>
+<div id="wires" role="tabpanel" aria-labelledby="t_wires" hidden><main class="band eqp"><div class="in">
+<section><details class="how" open><summary><h2>How a wire works</h2></summary>
+<svg class="anat" viewBox="0 0 360 206" role="img" aria-label="Cutaway of a guidewire: a core that tapers toward the tip, wrapped in a coil and covered with a coating">
+<path d="M0 60H140L212 71H300L332 75V79L300 83H212L140 94H0Z" fill="#8fa3b8"/><path d="M222 58V96M232 58V96M242 58V96M252 58V96M262 58V96M272 58V96M282 58V96M292 58V96M302 58V96M312 58V96M322 58V96" fill="none" stroke="#c98a1b" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<path d="M140 53H326Q348 53 348 77Q348 101 326 101H140" fill="#5b9bd5" fill-opacity=".22" stroke="#3f7fbd" stroke-width="2.5"/>
+<path d="M60 94V124M176 88V160M282 101V124M250 53V30" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="0" y="140">Core: steel or nitinol</text><text x="218" y="140">Coil: feel and shape</text><text x="96" y="176">Taper: long tracks better,</text><text x="96" y="194">short supports better</text><text x="136" y="22">Coating or jacket: slip</text></svg>
+<div class="gr">
+<div><h3>Tip load</h3><p>Grams of force needed to buckle the tip. Under about 1 g is a workhorse. Higher loads penetrate, and perforate, more easily.</p></div>
+<div><h3>Tapered tip</h3><p>The same load on a smaller tip pushes harder. A 0.009 inch tip has less than half the area of a 0.014 inch tip.</p></div>
+<div><h3>Hydrophilic or hydrophobic</h3><p>Hydrophilic slides well but tells you less. Hydrophobic (silicone) drags more and gives better feel.</p></div>
+<div><h3>Polymer jacket</h3><p>A plastic sleeve over the coil. The slipperiest option, for tortuosity and tight channels. It slips into small branches and under plaque with little warning.</p></div></div></details></section>
+<section><h2>Find a wire</h2><input id="wq" type="search" placeholder="Name, maker or use" aria-label="Search wires"><div class="ch sc" id="wf" role="group" aria-label="Type of wire"></div><p class="n" id="wn" role="status"></p><div id="wl"></div></section>
+<section><h2>Habits that prevent trouble</h2><div class="gr">
+<div><h3>Keep the tip in view</h3><p>Distal wire perforation usually comes from a jacketed or stiff tip that drifted into a small branch.</p></div>
+<div><h3>Change down after crossing</h3><p>Once a stiff or jacketed wire is across, swap it for a workhorse through a microcatheter before delivering equipment.</p></div>
+<div><h3>Match the wire to the device</h3><p>Rotational atherectomy runs only on a RotaWire, and coronary orbital atherectomy only on a ViperWire.</p></div>
+<div><h3>Don’t trap a jacketed wire</h3><p>Avoid jailing a polymer-jacketed wire behind a stent when you can. The jacket can shear when you pull it back.</p></div></div></section>
+<p class="src">Tip loads are published figures and vary a little between sources and versions, so check the box. Main sources: <a href="https://www.eurocto.eu/irvin/doc_hub/842_CTO-TOOLBOX-Second-edition-eBook.pdf">EuroCTO CTO Toolbox</a>, <a href="https://www.cardiovascular.abbott/int/en/hcp/products/percutaneous-coronary-intervention/coronary-guidewires/specialty.html">Abbott</a>, <a href="https://asahi-inteccusa-medical.com/wp-content/uploads/2021/01/Asahi-14254-PTCA-GuideWiresBrochure-Trifold-FINAL-web.pdf">Asahi</a>, <a href="https://cardiologyapps.com/guidewireaid/guidewireaid-basics/">GuidewireAID</a>, <a href="https://www.bostonscientific.com/content/dam/elabeling/ic/rotawire-drive-ifu/51292773-01A_ROTAWIRE%20DRIVE_IFU_ML_s.pdf">RotaWire Drive IFU</a>, <a href="https://reanimateconference.com/wp-content/uploads/2019/08/Guidewire-Stiffness.pdf">Harrison 2011 (stiffness)</a>, <a href="https://citoday.com/articles/2019-jan-feb/navigating-complex-radial-loops">CIT (radial loops)</a>. Checked December 25, 2026. A study aid, not a substitute for the instructions for use.</p>
+</div></main></div>
+<div id="caths" role="tabpanel" aria-labelledby="t_caths" hidden><main class="band eqp"><div class="in">
+<section><h2>Find a catheter</h2><p>Coronary shapes are drawn seated in the aortic root in an LAO view: right coronary on the left, left main on the right. Shapes without a root are drawn on their own.</p><div class="ch sc" id="cf" role="group" aria-label="Type of catheter"></div><div class="gr" id="cl"></div></section>
+<section><h2>Where support comes from</h2><p>A guide holds best when it is coaxial with the ostium and braced against the opposite aortic wall. A JR doesn’t touch that wall, and a JL touches it at one narrow, high point. EBU and XB lean on it along a long curve, and an Amplatz sits down in the cusp, so both back up better and seat deeper.</p></section>
+<section><h2>If the right coronary is hard to engage</h2><div class="tw"><table><thead><tr><th>Takeoff</th><th>Try</th></tr></thead><tbody><tr><td>Usual, horizontal</td><td>JR4</td></tr><tr><td>Upward or shepherd’s crook</td><td>AL 0.75 or 1, hockey stick, 3DRC</td></tr><tr><td>Downward</td><td>Multipurpose</td></tr><tr><td>Anterior</td><td>AL 0.75 or 1</td></tr><tr><td>Dilated root</td><td>AL1, or a larger AL</td></tr></tbody></table></div></section>
+<section><h2>Guide size and what fits</h2><div class="tw"><table><thead><tr><th>Size</th><th>Inner diameter</th><th>Largest rota burr</th><th>Good for</th></tr></thead><tbody>
+<tr><td>5F</td><td>0.058 in</td><td>1.25 mm</td><td>Simple single-vessel work</td></tr><tr><td>6F</td><td>0.071 in</td><td>1.75 mm</td><td>Most PCI, orbital atherectomy</td></tr><tr><td>7F</td><td>0.081 in</td><td>2.0 mm</td><td>Two-stent bifurcations, trapping</td></tr><tr><td>8F</td><td>0.090 in</td><td>2.25 mm</td><td>CTO and the largest devices</td></tr></tbody></table></div><p class="n">Inner diameters are for Medtronic Launcher; other brands differ by a few thousandths. Burr limits differ slightly between sources, and some stop at 1.5 mm for 6F, so check the lumen. Standard guides are 100 cm. Use a 90 cm guide to reach through a bypass graft.</p></section>
+<section><h2>Before you inject</h2><p>Look at the pressure. A damped or ventricularized waveform means the tip is against the wall, too deep, or in a tight ostium. Pull back rather than inject. Side holes can hide this, because they keep the pressure looking normal.</p></section>
+<p class="src">Drawings are simplified schematics, not to scale. Main sources: <a href="https://wincarsassociation.com/wp-content/uploads/2017/05/IJCD-2017_Know-your-instrument_Guide.pdf">Guide catheters review, IJCD 2017</a>, <a href="https://citoday.com/articles/2011-mar-apr/radial-catheter-selection">CIT (radial catheters)</a>, <a href="https://www.wikidoc.org/index.php/PCI_equipment:_guiding_catheter_selection">WikiDoc</a>, <a href="https://www.intechopen.com/chapters/81967">IntechOpen (grafts)</a>, <a href="https://www.hmpgloballearningnetwork.com/site/cathlab/crossing-stenotic-aortic-valves-during-tavr-technical-review-and-thoughts">Cath Lab Digest (aortic stenosis)</a>, <a href="https://citoday.com/device-guide/us/guiding-catheters-2">CIT device guide</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11589280/">PA catheter review</a>. Checked December 25, 2026.</p>
+</div></main></div>
 <div id="ref" role="tabpanel" aria-labelledby="t_ref" hidden><main class="band">
 <section class="in eq"><h2>Equations</h2><dl>
-<div><dt>MAP</dt><dd>(SBP + 2 × DBP) ÷ 3<small>mmHg</small></dd></div>
-<div><dt>Mean PA</dt><dd>(PA systolic + 2 × PA diastolic) ÷ 3<small>mmHg</small></dd></div>
+<div><dt>MAP</dt><dd>⅓ SBP + ⅔ DBP<small>mmHg</small></dd></div>
+<div><dt>Mean PA</dt><dd>⅓ PA systolic + ⅔ PA diastolic<small>mmHg</small></dd></div>
 <div><dt>TPG</dt><dd>mean PA − PCWP<small>mmHg</small></dd></div>
 <div><dt>PVR</dt><dd>(mean PA − PCWP) ÷ CO<small>Wood units; × 80 for dynes·sec/cm⁵</small></dd></div>
 <div><dt>SVR</dt><dd>80 × (MAP − RA) ÷ CO<small>dynes·sec/cm⁵</small></dd></div>
 <div><dt>PAPi</dt><dd>(PA systolic − PA diastolic) ÷ RA<small>no units</small></dd></div>
-<div><dt>Assumed VO₂</dt><dd>125 × BSA<small>mL/min</small></dd></div>
-<div><dt>Fick CO</dt><dd>VO₂ ÷ (Hgb × 1.36 × 10 × (SaO₂ − PA sat))<small>L/min; saturations as decimals, so 96% is 0.96</small></dd></div>
+<div><dt>Fick CO</dt><dd>(125 × BSA) ÷ (13.6 × Hgb × (SaO₂ − PA sat))<small>L/min; 125 is the assumed VO₂ per m²; saturations as decimals, so 96% is 0.96</small></dd></div>
 <div><dt>Fick CI</dt><dd>CO ÷ BSA<small>L/min/m²</small></dd></div>
 <div><dt>BSA (Mosteller)</dt><dd>√(height in cm × weight in kg ÷ 3600)<small>m²</small></dd></div>
 </dl></section>
@@ -175,9 +217,98 @@ function draw(r){
  L.forEach(([n,a],i)=>{const on=a.every(ok);let d='';for(let j=0;j<=240;j++){const u=j/240;d+=(j?'L':'M')+(i*q+5+u*(q-10)).toFixed(1)+' '+y(wave(i,u*beats)).toFixed(1)}
  o+=`<path d="${d}" fill="none" stroke="${on?'#fff':'#8db4e0'}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${on?'':' opacity=".6"'}/><text x="${i*q+5}" y="15">${n}</text><text x="${i*q+5}" y="32">${on?a.map(x=>f(x)).join('/'):''}</text>`});
  s.innerHTML=o}
-const tabs=['calc','ref'],pos={};
+const tabs=['calc','wires','caths','ref'],pos={};
 function show(n){const old=tabs.find(x=>!$(x).hidden);if(old==n)return;pos[old]=[scrollY,$(old).scrollTop];tabs.forEach(x=>{const on=x==n;$(x).hidden=!on;$('t_'+x).setAttribute('aria-selected',on);$('t_'+x).tabIndex=on?0:-1});const[a,b]=pos[n]||[0,0];scrollTo(0,a);$(n).scrollTop=b}
-tabs.forEach(x=>{$('t_'+x).onclick=()=>show(x);$('t_'+x).onkeydown=e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const n=tabs.find(y=>y!=x);show(n);$('t_'+n).focus()}});
+tabs.forEach(x=>{$('t_'+x).onclick=()=>show(x);$('t_'+x).onkeydown=e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const n=tabs[(tabs.indexOf(x)+(e.key=='ArrowRight'?1:tabs.length-1))%tabs.length];show(n);$('t_'+n).focus()}});
+// ---- wires. [name, maker, group, tip load in g (0 if not listed), specs, use, caution]
+const WG={work:['Workhorse','#2f7d5b'],poly:['Polymer jacket','#2f6fb5'],pen:['CTO penetration','#b3202f'],sup:['Extra support','#8a5a12'],col:['Collateral and externalization','#6b4fa0'],ath:['Atherectomy','#47606f'],big:['0.035 inch','#0e7480']};
+const WR=[
+['Sion Blue','Asahi','work',.5,'Hydrophobic last 1.5 cm, hydrophilic behind it. Steel core with inner rope coil','First-line wire for most vessels. The silicone tip keeps some feel.'],
+['Sion','Asahi','work',.7,'Fully hydrophilic, 28 cm. Steel core with inner rope coil','Tortuous or tight vessels that still suit a soft wire; also septal collaterals.'],
+['Runthrough NS Extra Floppy','Terumo','work',.6,'Hydrophilic with a 2 mm silicone tip. Nitinol tip joined to a steel shaft','First-line wire. The nitinol tip keeps its shape through several vessels.'],
+['Runthrough NS','Terumo','work',1,'Hydrophilic with a 2 mm silicone tip. Nitinol tip joined to a steel shaft','A slightly firmer version of the Extra Floppy.'],
+['BMW Universal II','Abbott','work',.7,'Hydrophilic with an uncoated tip. Nitinol core, shaping ribbon tip. Abbott’s US page lists 0.6 g','First-line wire with a very soft tip. The shaping ribbon transmits less torque than a core-to-tip wire.'],
+['Versaturn','Abbott','work',.8,'Hydrophilic. Nitinol core to the tip','Workhorse with better torque than BMW.'],
+['Samurai','Boston Scientific','work',.5,'Hydrophilic, reduced over the last 1 cm. Steel core','First-line wire with good tip control.'],
+['Marvel','Boston Scientific','work',.9,'Fully hydrophilic. Steel core','First-line wire, or an early probe of a tight lesion.'],
+['Minamo','Asahi','work',.5,'Silicone last 2.5 cm, hydrophilic behind it. Nitinol tip, steel shaft','First-line wire with a tip that holds its shape.'],
+['ProWater','Asahi','work',.8,'Hydrophilic. Steel core','Workhorse with a little more push.'],
+['Sion Black','Asahi','poly',.8,'Jacket over 20 cm. 0.014 in tip','Tortuous vessels and septal collaterals. The most controllable of the soft jacketed wires.'],
+['Fielder FC','Asahi','poly',.8,'Jacket over 20 cm. 0.014 in tip','Tortuous or angulated vessels a workhorse won’t cross.'],
+['Whisper MS','Abbott','poly',1,'Full jacket. 0.014 in tip. LS is also 1.0 g, ES 1.3 g with more support','Tortuosity, tight lesions, or crossing through stent struts.'],
+['Pilot 50','Abbott','poly',1.3,'Full jacket. 0.014 in tip. Some sources list 1.5 g','Tight or tortuous lesions; an early step for a soft CTO.'],
+['Pilot 150','Abbott','poly',2.5,'Full jacket. 0.014 in tip. Some sources list 2.7 g','A firmer step up from Pilot 50.'],
+['Pilot 200','Abbott','poly',4.1,'Full jacket. 0.014 in tip. Abbott’s international page lists 3.9 g','CTO with an unclear course, knuckling, and re-entry.','Easily goes under the plaque. Confirm position before delivering anything.'],
+['Fielder XT-R','Asahi','poly',.6,'Jacket over about 16 cm. Tapers to 0.010 in','Narrow collateral channels and microchannels.'],
+['Fielder XT-A','Asahi','poly',1,'Jacket over about 16 cm. Tapers to 0.010 in','The usual first wire for a CTO with a tapered cap or microchannel.'],
+['Fighter','Boston Scientific','poly',1.5,'Jacket over 18 cm. Tapers to 0.009 in','CTO microchannels, and knuckling.'],
+['Bandit','Teleflex','poly',.8,'Jacket over 17 cm. Tapers to 0.008 in','CTO microchannels.'],
+['Gladius EX','Asahi','poly',3,'Jacket over 40 cm. 0.014 in tip','Long or tortuous CTO segments. Slides rather than punctures.'],
+['Gladius Mongo','Asahi','poly',3,'Jacketed. 0.014 in tip','Makes a small, tight knuckle under the plaque.'],
+['Raider','Teleflex','poly',4,'Jacket over 30 cm. 0.014 in ball tip','Long CTO segments, similar role to Pilot 200.'],
+['Gaia First, Second, Third','Asahi','pen',[1.7,4.5],'1.7, 3.5 and 4.5 g. Tips 0.010, 0.011 and 0.012 in. No jacket','Steered on purpose through a CTO body. Small turns, watching the tip deflect.','Over-rotating can damage or trap the tip.'],
+['Gaia Next 1, 2, 3, 4','Asahi','pen',[2,10],'2, 4, 6 and 10 g. Tips 0.011 to 0.013 in. No jacket','Newer Gaia, built to be harder to trap.','Over-rotating can damage or trap the tip.'],
+['Judo 1, 3, 6','Boston Scientific','pen',[1,6],'1, 3 and 6 g. Tapers to 0.008 in. No jacket','Stepwise crossing of tight or fibrocalcific lesions.'],
+['Ultimate Bros 3','Asahi','pen',3,'0.014 in tip. Hydrophilic shaft, uncoated tip','Controlled drilling when the course is clear.'],
+['Miracle 3, 4.5, 6, 12','Asahi','pen',[3,12],'Hydrophobic. 0.014 in tip','Drilling with good feel. An older family that newer wires have largely replaced.'],
+['Confianza Pro 9, Pro 12','Asahi','pen',[9,12],'Tapers to 0.009 in. Uncoated tip, hydrophilic behind it','Puncturing a hard proximal or distal cap.','High perforation risk. Use it for a short puncture when you know where the vessel goes, then step down.'],
+['Hornet 10, 14','Boston Scientific','pen',[10,14],'Tapers to 0.008 in. Fully hydrophilic','Puncturing a hard or calcified cap.','High perforation risk. Step down once through.'],
+['Infiltrac, Infiltrac Plus','Abbott','pen',[11,14],'Tapers to 0.009 in. Uncoated tip','Puncturing a hard or calcified cap.','High perforation risk. Step down once through.'],
+['Warrior','Teleflex','pen',14,'Tapers to 0.009 in. Ball tip','Puncturing a hard or calcified cap.','High perforation risk. Step down once through.'],
+['Astato 20','Asahi','pen',20,'Tapers to 0.008 in. Uncoated tip, hydrophilic behind it. Sold as a peripheral wire','A last step for the hardest caps.','Very high perforation risk.'],
+['Grand Slam','Asahi','sup',.7,'Hydrophobic. Steel, core to tip. 4 cm coil','Soft tip on a stiff shaft. Straightens a vessel so equipment follows.','Can crease a tortuous vessel and look like a new lesion. Recheck after pulling it back.'],
+['Ironman','Abbott','sup',.7,'Hydrophobic. Steel. Some sources list 1.0 g','Heavy support for difficult delivery.','Can crease a tortuous vessel and look like a new lesion.'],
+['Mailman','Boston Scientific','sup',.8,'Hydrophilic shaft, uncoated tip. Steel','Extra support, or a buddy wire.'],
+['Extra S’Port','Abbott','sup',1.1,'Hydrophobic. Steel, core to tip','Extra support for delivery.'],
+['Wiggle','Abbott','sup',.5,'Hydrophobic. Steel, with bends built into the shaft. Some sources list 1.0 g','Lifts a balloon or stent off a strut or calcium edge it keeps catching on.'],
+['Suoh 03','Asahi','col',.3,'Hydrophilic over 52 cm. No jacket. 0.014 in','Very tortuous epicardial and septal collaterals. The softest tip here.','Not a delivery wire.'],
+['RG3','Asahi','col',3,'330 cm, 0.010 in shaft. Hydrophilic distal 170 cm','Externalization in retrograde CTO only.','Keep both guides controlled. A deep-seated donor guide can dissect.'],
+['R350','Teleflex','col',3,'350 cm, 0.013 in. Nitinol, hydrophilic','Externalization in retrograde CTO only.','Keep both guides controlled. A deep-seated donor guide can dissect.'],
+['RotaWire Drive Floppy','Boston Scientific','ath',0,'330 cm. 0.009 in shaft, 0.014 in spring tip 2.2 cm long','Default for rotational atherectomy. Bends with the vessel, so less wire bias.','Never run the burr into the spring tip. Avoid kinks and tight loops, which can fracture the wire.'],
+['RotaWire Drive Extra Support','Boston Scientific','ath',0,'330 cm. 0.009 in shaft, 0.014 in spring tip 2.8 cm long','Ostial or distal lesions that need more support.','More wire bias, so more risk on an angulated segment.'],
+['ViperWire Advance, Flex Tip','Abbott (CSI)','ath',0,'0.012 in nitinol core, 0.014 in tip','The wire for coronary orbital atherectomy (1.25 mm crown, 6F guide).','Keep the crown clear of the wire’s spring tip.'],
+['Standard J wire','Several makers','big',0,'3 mm J, PTFE coated, spring coil','Default for getting catheters to the root. The J is too wide to enter most branches.','Don’t force it in a small or looped radial.'],
+['Straight-tip fixed core','Several makers','big',0,'PTFE coated','Crossing a stenotic aortic valve, usually through an AL1 or a pigtail.','Not for blind advancement. The straight tip can dissect or enter a coronary.'],
+['Wholey','Medtronic','big',0,'Steerable, shapeable soft tip on a firmer body','Radial loops and tortuous subclavians after a J wire fails. Tends to stay out of side branches.','Its floppy tip is a poor choice for crossing the aortic valve.'],
+['VersaCore','Abbott','big',0,'Steerable. Modified J, floppy or standard tip, with a gold marker','Tortuous iliacs, subclavians and radials; turns one-to-one.'],
+['Glidewire, angled','Terumo','big',0,'Nitinol, hydrophilic. Standard or stiff shaft','Tortuosity and tight turns.','Enters side branches and can dissect or perforate. Always watch the tip, and never pull it back through a needle.'],
+['Glidewire Baby-J','Terumo','big',0,'Nitinol, hydrophilic. 1.5 mm J','Radial access: slippery, with a small J that stays out of side branches.'],
+['Rosen','Cook and others','big','12 to 15 GPa','Tight 1.5 mm J, heavy-duty body. Stiffness about 12 to 15 GPa','Moderate support with a safe tip, such as a sheath exchange.'],
+['Amplatz Extra Stiff','Cook','big','29 GPa','Stiffness about 29 GPa','Support for larger sheaths.','Place it through a catheter, not bare.'],
+['Amplatz Super Stiff','Boston Scientific','big','60 GPa','Stiffness about 60 GPa','Large-bore sheaths and TAVR.','Place it through a catheter, not bare. In the ventricle, shape a wide curve and keep it still.'],
+['Safari2','Boston Scientific','big',0,'275 cm. Preshaped curve in extra small, small and large','TAVR delivery. The curve sits in the ventricle to lower perforation risk.','Match the curve to the ventricle.'],
+['Backup Meier','Boston Scientific','big','140 GPa','Stiffness about 140 GPa. J or C tip','Straightening very tortuous iliacs for large-bore delivery.','Place it through a catheter, not bare.'],
+['Lunderquist Extra Stiff','Cook','big','158 GPa','Stiffness about 158 GPa, the stiffest here','Aortic endografts and very hostile iliacs.','Place it through a catheter, not bare.']];
+let wg='';
+function wires(){const q=$('wq').value.trim().toLowerCase(),L=WR.filter(w=>(!wg||w[2]==wg)&&(!q||[w[0],w[1],WG[w[2]][0],w[4],w[5]].join(' ').toLowerCase().includes(q)));
+ $('wf').innerHTML=[['','All'],...Object.entries(WG).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button type="button" data-g="${k}" aria-pressed="${wg==k}">${n}</button>`).join('');
+ $('wn').textContent=`${L.length} ${L.length==1?'entry':'entries'}. Tap one for details. The bar shows tip load, up to 20 g. For stiff 0.035 wires the number is body stiffness.`;
+ $('wl').innerHTML=L.map(([n,m,g,l,sp,use,c])=>{const a=[].concat(l),hi=typeof l=='string'?0:a[a.length-1];return`<details class="it" style="--c:${WG[g][1]}"><summary><span><b>${esc(n)}</b><small>${esc(m)}, ${WG[g][0].replace(/^[A-Z](?!T)/,x=>x.toLowerCase())}</small></span><span class="ld">${hi?`${a.join(' to ')} g<u><u style="width:${Math.max(3,Math.sqrt(hi/20)*100)}%"></u></u>`:l||''}</span></summary><p>${esc(use)}</p><p class="sp">${esc(sp)}</p>${c?`<p class="w">${esc(c)}</p>`:''}</details>`}).join('')||'<p>No wires match. Try a shorter name.</p>'}
+$('wq').oninput=wires;$('wf').onclick=e=>{const g=e.target.dataset.g;if(g==null)return;wg=g;wires();$('wf').querySelector(`[data-g="${g}"]`).focus()};
+// ---- catheters. [name, groups, path, seated in a root?, use, detail, caution, extra svg]
+const CG={l:'Left coronary',r:'Right coronary',g:'Grafts',t:'Radial',v:'Ventricle and right heart'};
+const CT=[
+['Judkins left (JL)','l',"M104 8C78 2 46 16 37 46C33 60 38 64 50 69C64 75 66 79 86 78",1,'Default for diagnostic left coronary angiography. Usually drops in with little turning.','JL4 fits most roots from the femoral. Use JL3.5 from the right radial or in a small root, and JL5 or 6 in a dilated one.','Weak support as a guide. Too small points up or seats deep; too large lies below or folds.'],
+['Judkins right (JR)','r g t',"M104 8C80 4 66 18 64 44C63 62 60 72 50 77C42 81 34 80 24 80",1,'Default for the right coronary. Also a good first try for vein grafts and the LIMA.','JR4 for most. Pull back from the left cusp with slow clockwise turning until the tip swings to the right.','Almost no wall support. Watch for damping or the conus branch before injecting.'],
+['EBU, XB','l',"M104 8C72 0 42 20 36 54C32 80 42 92 58 90C70 88 74 79 88 78",1,'The usual left coronary guide. One long curve braces on the opposite wall.','3.5 for most, 3.75 to 4 for a larger root. Smaller curves point more to the LAD, larger more to the circumflex.','Not a Judkins: expect to turn it. It can seat deep.'],
+['Amplatz left (AL)','l r g',"M104 8C74 2 54 22 47 54C40 86 42 105 58 105C70 105 70 92 75 84C78 79 82 78 88 78",1,'Strong support. For a hard circumflex, a short left main, an upward or anterior RCA, and left-sided vein grafts. AL1 is also used to cross a stenotic aortic valve.','AL1 for a small root, AL2 for a normal one, AL3 for a large one. Use 0.75 or 1 in the RCA.','Dissection risk. To come out, push slightly so the tip lifts, turn it away from the ostium, then withdraw. Don’t just pull.'],
+['Amplatz right (AR)','r',"M104 8C80 4 68 24 66 54C64 82 60 95 50 95C42 95 40 82 24 80",1,'RCA when a JR won’t seat, or a little more support is needed.','AR1 for most, AR2 for a larger root.','Can seat deep.'],
+['3DRC (Williams)','r',"M104 8C82 4 76 22 77 46C78 64 66 68 52 72C42 75 36 79 24 80",1,'RCA with an upward or posterior takeoff. Needs little turning, so it is also called no-torque right.','Advance above the valve; it tends to fall toward the right ostium.'],
+['Multipurpose (MP)','r g v',"M104 8C78 4 64 24 58 50C54 68 46 80 26 90",1,'Downward RCA, vein graft to the RCA, a high left main, and right heart work.','A single gentle bend. MPA with side holes also works for a left ventricular pressure.','The end points straight ahead, so lead with a wire.'],
+['Ikari left','l r t',"M104 8C74 0 42 14 36 40C32 58 36 68 46 72C56 76 58 84 68 84C78 84 80 78 88 78",1,'Radial guide for either coronary. A Judkins left with an extra bend for wall support.','Size it like a JL; from the right radial many go half a size smaller.'],
+['Tiger, Jacky','l r t',"M104 8C78 2 54 18 48 46C45 64 52 74 64 74C76 74 78 77 88 75",1,'One radial diagnostic catheter for both coronaries, which saves an exchange.','Left first, then a small clockwise turn brings it to the right.','The tip can sit at the left main roof or the conus branch. Test gently.'],
+['Internal mammary (IMA)','g',"M70 4V84C70 108 44 112 38 92L34 78",0,'LIMA and RIMA. The steep hook drops into a downward artery from the subclavian.','Engage from the same-side radial when you can. Pull back slowly from beyond the origin.','The mammary dissects easily. Never force it, and don’t inject on a damped pressure.'],
+['Left coronary bypass (LCB)','g',"M70 4V62C70 78 60 80 48 82C34 84 28 80 24 66",0,'Vein grafts to the LAD, diagonals and circumflex, which leave the aorta pointing up.','Like a JR with a more open second bend and a tip that points up.'],
+['Right coronary bypass (RCB)','g',"M66 4V58C66 72 58 80 52 90C48 97 42 102 30 108",0,'Vein grafts to the RCA, which usually leave the aorta pointing down.','Two wide bends, about 120 degrees each. A multipurpose does a similar job.'],
+['Hockey stick','r g',"M68 4V78C68 92 58 96 46 96L22 94",0,'Upward RCA, and left-sided vein grafts.','A straight arm with one bend and a short tip.'],
+['Pigtail','v',"M58 4V76C58 112 14 112 16 84C18 62 46 64 44 84C43 96 30 98 28 88",0,'Left ventriculogram, aortogram, and pressures across the aortic valve.','The loop and side holes spread the jet, so it is safe for power injection. The angled 145 or 155 degree version sits better in the ventricle.','Straighten it with a wire before it goes in or out of the ventricle.','<g fill="var(--bg)" stroke="var(--blue)" stroke-width="1.5"><circle cx="58" cy="52" r="2.6"/><circle cx="58" cy="62" r="2.6"/><circle cx="58" cy="72" r="2.6"/></g>'],
+['PA catheter (Swan-Ganz)','v',"M88 4V50C88 98 40 112 26 74",0,'Right heart pressures, mixed venous sat, wedge and thermodilution output.','Usually 7F and 110 cm, 1.5 mL balloon, thermistor 4 cm from the tip, thin mark every 10 cm and a thick one at 50 cm.','Balloon up going forward, down coming back. If it wedges with less than full volume, it is too far out. PA rupture is rare but often fatal.','<circle cx="29" cy="83" r="11" fill="var(--blue)" fill-opacity=".25" stroke="var(--blue)" stroke-width="2"/><circle cx="88" cy="40" r="3" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.5"/>']];
+const root='<path d="M28 0C30 20 30 40 30 62C22 70 20 92 32 106C40 114 48 112 56 108C64 112 74 114 80 106C92 92 90 70 82 62C82 48 84 40 96 34L112 32" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M23 75L4 72M23 86L4 84M89 73L110 68M89 84L110 82" fill="none" stroke="var(--red)" stroke-width="2.5"/>';
+let cg='';
+function caths(){$('cf').innerHTML=[['','All'],...Object.entries(CG)].map(([k,n])=>`<button type="button" data-g="${k}" aria-pressed="${cg==k}">${n}</button>`).join('');
+ $('cl').innerHTML=CT.filter(c=>!cg||c[1].split(' ').includes(cg)).map(([n,g,d,seat,use,tip,w,x])=>`<div class="ct"><svg viewBox="0 0 114 120" role="img" aria-label="Drawing of the ${n} shape">${seat?root:''}<path d="${d}" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${x||''}</svg><div><h3>${n}</h3><p>${use}</p><p>${tip}</p>${w?`<p class="w">${w}</p>`:''}</div></div>`).join('')}
+$('cf').onclick=e=>{const g=e.target.dataset.g;if(g==null)return;cg=g;caths();$('cf').querySelector(`[data-g="${g}"]`).focus()};
+wires();caths();
 let last;
 function go(){const r=last=calc();$('warn').innerHTML=r.w.map(x=>`<li>${x}</li>`).join('');
  $('out').innerHTML=[['MAP',$('mapm').value.trim()?'measured':'',f(r.map),'mmHg'],['Mean PA',$('mpam').value.trim()?'measured':'',f(r.mpa),'mmHg'],['TPG','',f(r.tpg),'mmHg'],['PVR','',f(r.pvr,1),'WU'],['SVR','',f(r.svr),'dynes·sec/cm⁵'],['PAPi','',f(r.papi,1),''],['Fick CO','',f(r.co,2),'L/min'],['Fick CI','',f(r.ci,2),'L/min/m²']].map(([a,b,c,u])=>`<div><dt>${a}${b?`<small>${b}</small>`:''}</dt><dd>${c} <small>${u}</small></dd></div>`).join('');
