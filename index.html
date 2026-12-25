@@ -7,20 +7,22 @@
 <link rel="apple-touch-icon" href="icon-heart.png"><link rel="icon" href="icon-heart.png"><link rel="manifest" href="manifest.json">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 <title>Right heart cath calculator</title>
-<meta name="description" content="Right heart catheterization (RHC) hemodynamics calculator. Enter inotropes and mechanical support such as LVAD or Impella, vitals, hemoglobin, saturations and RA, RV, PA and wedge pressures to get MAP, TPG, PVR, SVR, PAPi and assumed Fick cardiac output and index, then copy the finished report or save the study on the device under patient initials, which ends with a drafted interpretation of filling pressures, pulmonary hypertension and output. Equations are listed at the bottom for hand calculation. Shows a blue pressure trace drawn from the entered numbers.">
+<meta name="description" content="Right heart catheterization (RHC) hemodynamics calculator. Enter inotropes and mechanical support such as LVAD or Impella, vitals, hemoglobin, saturations and RA, RV, PA and wedge pressures to get MAP, TPG, PVR, SVR, PAPi and assumed Fick cardiac output and index, then copy the finished report or save the study on the device under patient initials, which ends with a drafted interpretation of filling pressures, pulmonary hypertension and output. A Reference tab lists the equations and the cutoffs used. Shows a blue pressure trace drawn from the entered numbers.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1826);--ink:light-dark(#10243a,#e8f0f8);--soft:light-dark(#4c6075,#a5b8cb);--line:light-dark(#8295a8,#5a7088);--rule:light-dark(#d5dde5,#26394d);--red:light-dark(#b3202f,#ff8b90);--blue:light-dark(#174a86,#8fc1f7)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body::before{content:"";position:fixed;z-index:5;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#123a6b}html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+body::before{content:"";position:fixed;z-index:5;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#123a6b}html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 60px)}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1180px;margin:auto}
-header{background:#123a6b;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.5rem);padding-bottom:14px}
+header{background:#123a6b;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.5rem);padding-bottom:4px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:#123a6b}nav .in{display:flex;gap:24px;border-bottom:1px solid #3d6596}nav button{border:0;border-radius:0;padding:0 2px;color:#c5d9f0;border-bottom:3px solid transparent;margin-bottom:-1px}nav button[aria-selected=true]{color:#fff;border-bottom-color:#fff}nav :focus-visible{outline-color:#fff;outline-offset:-3px}
+.trace{background:#123a6b;color:#fff;padding-block:14px}
 h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0 0 10px}
 svg{display:block;width:100%;height:190px}svg text{font:600 13px Figtree,system-ui,sans-serif;fill:#fff}
-header p{margin:6px 0 0;font-size:13px;color:#c5d9f0}
+.trace p{margin:6px 0 0;font-size:13px;color:#c5d9f0}
 main{padding-block:26px 48px}
 .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 h2{font-size:19px;margin:0 0 8px}section+section{margin-top:26px}
@@ -42,7 +44,7 @@ dl{margin:0;border-top:2px solid var(--ink)}
 dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule)}
 dt{font-weight:600}dt small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
 dd{margin:0;font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}dd small{font-size:14px;font-weight:500;color:var(--soft)}
-.eq{margin-top:40px!important}.eq dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 clamp(24px,4vw,56px)}
+#ref section+section{margin-top:40px}.eq dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 clamp(24px,4vw,56px)}
 .eq dl div{grid-template-columns:7.5em minmax(0,1fr)}.eq dd{font-size:17px;font-weight:600}.eq dd small{display:block;font-size:13px;font-weight:400}
 label small{display:block;font-weight:700;color:var(--blue)}
 #list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}#list li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule)}#list li>div{flex:1 1 150px}#list b{font-size:18px}#list small{display:block;font-size:14px;color:var(--soft)}
@@ -52,14 +54,17 @@ pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;bor
 @media(max-width:680px){.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head><body>
-<header class="band"><div class="in"><h1>Right heart cath calculator</h1>
+<header class="band"><div class="in"><h1>Right heart cath calculator</h1></div></header>
+<nav class="band"><div class="in" role="tablist" aria-label="Sections"><button type="button" role="tab" id="t_calc" aria-controls="calc" aria-selected="true">Calculator</button><button type="button" role="tab" id="t_ref" aria-controls="ref" aria-selected="false" tabindex="-1">Reference</button></div></nav>
+<div id="calc" role="tabpanel" aria-labelledby="t_calc"><div class="band trace"><div class="in">
 <svg id="tr" role="img" aria-label="Schematic pressure trace through RA, RV, PA and wedge"></svg>
-<p>Schematic trace, scaled to the pressures you enter. Dashed means not entered yet.</p></div></header>
+<p>Schematic trace, scaled to the pressures you enter. Dashed means not entered yet.</p></div></div>
 <main class="band"><div class="in cols"><form id="fm" autocomplete="off"></form>
 <div><section><h2>Calculated</h2><ul id="warn" role="status"></ul><dl id="out"></dl></section>
 <section><h2 id="rh">Report</h2><pre id="rep"></pre><div class="b"><button type="button" id="copy">Copy report</button><button type="button" id="save">Save study</button><button type="button" id="ex">Load example</button><button type="button" id="clr">Clear</button></div><p class="n" id="msg" role="status"></p>
 <p class="n">PVR and SVR use the Fick output. Assumed VO₂ can differ substantially from measured VO₂. Initials stay out of the copied report. Verify results before charting.</p></section>
-<section><h2>Saved studies</h2><ul id="list"></ul><p class="n">A study saves by itself once every number is in, and edits update that entry while the initials and most of the numbers stay the same. Press Clear before the next patient. Saved only on this device, in this browser or app. Anyone who can open it here can see them. Clearing website data or removing the app deletes them.</p></section></div></div>
+<section><h2>Saved studies</h2><ul id="list"></ul><p class="n">A study saves by itself once every number is in, and edits update that entry while the initials and most of the numbers stay the same. Press Clear before the next patient. Saved only on this device, in this browser or app. Anyone who can open it here can see them. Clearing website data or removing the app deletes them.</p></section></div></div></main></div>
+<div id="ref" role="tabpanel" aria-labelledby="t_ref" hidden><main class="band">
 <section class="in eq"><h2>Equations</h2><dl>
 <div><dt>MAP</dt><dd>(SBP + 2 × DBP) ÷ 3<small>mmHg</small></dd></div>
 <div><dt>Mean PA</dt><dd>(PA systolic + 2 × PA diastolic) ÷ 3<small>mmHg</small></dd></div>
@@ -82,7 +87,7 @@ pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;bor
 <div><dt>Combined</dt><dd>PCWP above 15, PVR above 2</dd></div>
 <div><dt>Cardiac output</dt><dd>Below 4 is low, 4–8 normal, above 8 high<small>L/min</small></dd></div>
 <div><dt>Cardiac index</dt><dd>Below 2.3 is low, 2.3–2.7 borderline, up to 4.0 normal, above 4.0 high<small>L/min/m²</small></dd></div>
-</dl><p class="n">Values are rounded as shown in the report before a cutoff is applied. The interpretation is a draft for you to confirm.</p></section></main>
+</dl><p class="n">Values are rounded as shown in the report before a cutoff is applied. The interpretation is a draft for you to confirm.</p></section></main></div>
 <script>{
 const $=x=>document.getElementById(x);
 const G=[['Patient',[['Heart rate',['hr'],'bpm'],['Systemic BP',['sbp','dbp'],'mmHg'],['BSA',['bsa'],'m²'],['Hemoglobin',['hgb'],'g/dL'],['SaO₂',['sao'],'%'],['PA sat',['pas'],'%']],
@@ -150,6 +155,9 @@ function draw(r){
  L.forEach(([n,a],i)=>{const on=a.every(ok);let d='';for(let j=0;j<=120;j++){const u=j/120;d+=(j?'L':'M')+(i*q+5+u*(q-10)).toFixed(1)+' '+y(wave(i,u*2.999%1)).toFixed(1)}
  o+=`<path d="${d}" fill="none" stroke="${on?'#fff':'#8db4e0'}" stroke-width="2.5" stroke-linejoin="round" ${on?'':'stroke-dasharray="3 5"'}/><text x="${i*q+5}" y="15">${n}</text><text x="${i*q+5}" y="32">${on?a.map(x=>f(x)).join('/'):''}</text>`});
  s.innerHTML=o}
+const tabs=['calc','ref'],pos={};
+function show(n){const old=tabs.find(x=>!$(x).hidden);if(old==n)return;pos[old]=scrollY;tabs.forEach(x=>{const on=x==n;$(x).hidden=!on;$('t_'+x).setAttribute('aria-selected',on);$('t_'+x).tabIndex=on?0:-1});scrollTo(0,pos[n]||0)}
+tabs.forEach(x=>{$('t_'+x).onclick=()=>show(x);$('t_'+x).onkeydown=e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const n=tabs.find(y=>y!=x);show(n);$('t_'+n).focus()}});
 let last;
 function go(){const r=last=calc();$('warn').innerHTML=r.w.map(x=>`<li>${x}</li>`).join('');
  $('out').innerHTML=[['MAP',$('mapm').value.trim()?'measured':'',f(r.map),'mmHg'],['Mean PA',$('mpam').value.trim()?'measured':'',f(r.mpa),'mmHg'],['TPG','',f(r.tpg),'mmHg'],['PVR','',f(r.pvr,1),'WU'],['SVR','',f(r.svr),'dynes·sec/cm⁵'],['PAPi','',f(r.papi,1),''],['Fick CO','',f(r.co,2),'L/min'],['Fick CI','',f(r.ci,2),'L/min/m²']].map(([a,b,c,u])=>`<div><dt>${a}${b?`<small>${b}</small>`:''}</dt><dd>${c} <small>${u}</small></dd></div>`).join('');
