@@ -17,7 +17,7 @@ Every dose, size and cutoff needs a source, linked at the bottom of its page. Re
 
 `sw.js` (site only) keeps a copy for use without a signal; it always tries the network first. The main screen search builds its index from the headings and item names on the pages, so new content is found without extra work; `ALSO` adds nicknames. The view drawings come from a small 3D model in the script.
 
-Closure device animations are in `DV`: each device has parts and steps, and a step lists where each visible part sits. Check a change to a step against the device's instructions for use.
+Step-by-step animations share `player`. Bifurcation techniques are in `BF` (parts in `P`, drawn about 10 units to a mm). Closure device animations are in `DV`: each device has parts and steps, and a step lists where each visible part sits. Check a change to a step against the device's instructions for use.
 
 Every weight box has a kg/lb switch, shared across the app and back to kg on each opening. Add a new weight box to `WB`, build it with `WUB` and read it with `kgv`, which always gives kg. Saved studies hold kg.
 
