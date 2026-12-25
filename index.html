@@ -64,6 +64,7 @@ label small{display:block;font-weight:700;color:var(--blue)}
 pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;border:1px solid var(--rule);border-radius:6px;padding:14px}
 .n{font-size:13px;color:var(--soft)}
 [hidden]{display:none!important}
+[role=tabpanel]{touch-action:pan-y pinch-zoom}.tw,pre{touch-action:auto}
 #hq{width:100%;text-align:left;font-weight:500;padding-left:14px;margin:16px 0 6px}#hn:empty{display:none}
 #fnd button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none;padding:11px 0;color:var(--ink);font-weight:600;font-size:17px}#fnd small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
 .hit{outline:3px solid var(--blue);outline-offset:4px;border-radius:4px}
@@ -450,15 +451,30 @@ function draw(r){
 const SEC=[["Right heart cath", ["calc", "ref"]], ["Medications", ["meds", "ctr", "drip"]], ["Complications", ["bail"]], ["Wires and catheters", ["wires", "caths"]], ["Stents and imaging", ["stent", "bif", "ivus", "oct", "phys"]], ["Angiographic views", ["views", "grade"]], ["Mechanical support", ["cmp", "imp", "iabp", "ecmo", "rvp"]], ["Structural", ["tavr", "tsp", "teer", "laao", "pfo"]], ["Valves and shunts", ["valve", "shunt"]], ["Waveforms", ["wav"]], ["Access and closure", ["acc"]]];
 const tabs=['home',...SEC.flatMap(x=>x[1])],pos={};let here='home';
 // Pages are addressed as #p-name, so the phone's back swipe works.
-function show(n){if(n!=here){pos[here]=[scrollY,$(here).scrollTop];if(n=='home')for(const k in pos)delete pos[k]}here=n;const sec=SEC.find(x=>x[1].includes(n));
+try{history.scrollRestoration='manual'}catch{}
+let homeAt=0;
+function show(n){if(n!=here){pos[here]=[scrollY,$(here).scrollTop];if(n=='home'){homeAt=performance.now();for(const k in pos)if(k!='home')delete pos[k]}}here=n;const sec=SEC.find(x=>x[1].includes(n));
  tabs.forEach(x=>{const on=x==n;$(x).hidden=!on;const t=$('t_'+x);if(t){t.hidden=!sec||!sec[1].includes(x);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1}});
  $('ttl').textContent=sec?sec[0]:'Cath lab';$('bk').hidden=!sec;$('nav').hidden=!sec||sec[1].length<2;
  const[a,b]=pos[n]||[0,0];scrollTo(0,a);$(n).scrollTop=b;const tb=$('t_'+n);if(tb){const bx=tb.parentNode;bx.scrollTo({left:tb.offsetLeft-bx.offsetLeft-(bx.clientWidth-tb.offsetWidth)/2})}}
-const go2=(n,swap)=>{show(n);try{history[swap?'replaceState':'pushState'](null,'','#p-'+n)}catch{}};
-const route=()=>{const n=location.hash.replace('#p-','');show(tabs.includes(n)?n:'home')};
-document.querySelectorAll('.tiles a,#bk').forEach(a=>a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();go2(a.getAttribute('href').slice(3))});
+// state h marks a page opened from the menu, so the back arrow can go back instead of adding a second menu to the history
+const go2=(n,swap)=>{const h=swap?history.state:{h:here=='home'};show(n);try{history[swap?'replaceState':'pushState'](h,'','#p-'+n)}catch{}};
+const route=()=>{const h=location.hash.replace('#p-',''),n=tabs.includes(h)?h:'home';if(n!=here||!route.on){route.on=1;show(n)}};
+document.querySelectorAll('.tiles a,#bk').forEach(a=>a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();const n=a.getAttribute('href').slice(3);if(n!='home')go2(n);else if(history.state?.h)history.back();else go2(n,true)});
 addEventListener('hashchange',route);addEventListener('popstate',route);
 tabs.slice(1).forEach(x=>{const t=$('t_'+x);t.onclick=()=>go2(x,true);t.onkeydown=e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();const L=SEC.find(y=>y[1].includes(x))[1],n=L[(L.indexOf(x)+(e.key=='ArrowRight'?1:L.length-1))%L.length];go2(n,true);$('t_'+n).focus()}});
+// Swipe left or right to change tabs. The left edge stays free for the phone's own back swipe, and anything that scrolls sideways keeps its own swipe.
+{let t=null;const L=()=>SEC.find(y=>y[1].includes(here))?.[1]||[],fast=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches,
+sideways=e=>{for(;e&&e!=document.body;e=e.parentElement)if(e.matches('nav')||e==document.activeElement||e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&!e.matches('[role=tabpanel]'))return true;return false},
+clear=e=>{e.style.transition=e.style.transform=e.style.opacity=''};
+addEventListener('touchstart',e=>{if(t&&t.on)clear(t.el);t=null;const p=e.touches[0];if(e.touches.length>1||here=='home'||L().length<2||p.clientX<32||p.clientX>innerWidth-16||sideways(e.target))return;t={x:p.clientX,y:p.clientY,at:e.timeStamp,el:$(here),i:L().indexOf(here),d:0}},{passive:true});
+addEventListener('touchmove',e=>{if(!t)return;if(e.touches.length>1){if(t.on)clear(t.el);t=null;return}const p=e.touches[0],dx=p.clientX-t.x,dy=p.clientY-t.y;
+ if(!t.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){t=null;return}if(Math.abs(dx)<12||Math.abs(dx)<1.4*Math.abs(dy))return;t.on=1;t.x+=Math.sign(dx)*12;t.el.style.transition='none'}
+ t.d=p.clientX-t.x;const end=!L()[t.i+(t.d<0?1:-1)];t.el.style.transform=`translate3d(${t.d*(end?.2:1)}px,0,0)`},{passive:true});
+const up=e=>{const s=t;t=null;if(!s||!s.on)return;const k=s.d<0?1:-1,n=L()[s.i+k],v=Math.abs(s.d)/Math.max(1,e.timeStamp-s.at),go=e.type=='touchend'&&n&&(Math.abs(s.d)>innerWidth*.28||v>.45&&Math.abs(s.d)>30);
+ if(!go){s.el.style.transition='transform .18s ease-out';s.el.style.transform='translate3d(0,0,0)';setTimeout(()=>clear(s.el),200);return}
+ clear(s.el);go2(n,true);if(!fast())return;const el=$(n);el.style.transition='none';el.style.transform=`translate3d(${k*innerWidth*.45}px,0,0)`;el.style.opacity='.3';el.offsetWidth;el.style.transition='transform .22s ease-out,opacity .22s';el.style.transform='translate3d(0,0,0)';el.style.opacity='1';setTimeout(()=>clear(el),240)};
+addEventListener('touchend',up,{passive:true});addEventListener('touchcancel',up,{passive:true})}
 // ---- wires. [name, maker, group, tip load in g (0 if not listed), specs, use, caution]
 const WG={work:['Workhorse','#2f7d5b'],poly:['Polymer jacket','#2f6fb5'],pen:['CTO penetration','#b3202f'],sup:['Extra support','#8a5a12'],col:['Collateral and externalization','#6b4fa0'],ath:['Atherectomy','#47606f'],big:['0.035 inch','#0e7480']};
 const WR=[
@@ -990,8 +1006,10 @@ $('cv').innerHTML=W.map(([t,n,an,use,la,cg,br,lb])=>{const a=la*D,f=cg*D,h=[Math
 sv.innerHTML=Q.map(([m,w])=>`<path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="${w*.82}" stroke="${/^(LM|LAD|D|S)/.test(m)?'#ffd166':/^(Cx|OM)/.test(m)?'#8fc1f7':'#ff9d9d'}"/>`).join('');const ps=[...sv.children];
 const place=(la,cg)=>{const a=la*D,f=cg*D,h=[Math.sin(a),-Math.cos(a),0],rt=[Math.cos(a),Math.sin(a),0],uv=add([0,0,Math.cos(f)],mul(h,-Math.sin(f))),dv=add(mul(h,Math.cos(f)),[0,0,Math.sin(f)]);Q.forEach(([m,w,q],i)=>{let z=0;const d=q.map(p=>{const v=add(p,mul(mid,-1));z+=dot(v,dv);return dot(v,rt).toFixed(1)+' '+(-dot(v,uv)).toFixed(1)}).join('L');ps[i].setAttribute('d','M'+d);ps[i].style.opacity=Math.max(.4,Math.min(1,.78+z/q.length/70)).toFixed(2)})};
 const side=(x,p,n)=>Math.abs(x)<6?'':(x>0?p:n)+' '+Math.round(Math.abs(x)),say=(n,la,cg)=>{$('hl').firstChild.textContent=n;$('hl').lastChild.textContent=[side(la,'LAO','RAO')||'AP',side(cg,'cranial','caudal')].filter(Boolean).join(', ')};
-const H=3200,M=2600,still=matchMedia('(prefers-reduced-motion:reduce)');let t0=0,lt=0,el=0,held=-1;place(V[0][1],V[0][2]);say(...V[0]);
-const tick=t=>{requestAnimationFrame(tick);if(document.hidden||$('home').hidden||$('tl').hidden||still.matches){lt=0;return}if(t-lt<32)return;el+=lt?Math.min(80,t-lt):0;lt=t;const i=Math.floor(el/(H+M))%V.length,u=(el%(H+M)-H)/M,a=V[i],b=V[(i+1)%V.length];if(u<=0){if(held!=i){held=i;place(a[1],a[2]);say(...a)}return}held=-1;const e=u*u*(3-2*u),la=a[1]+(b[1]-a[1])*e,cg=a[2]+(b[2]-a[2])*e;place(la,cg);say('',la,cg)};requestAnimationFrame(tick)}
+const H=3200,M=2600,still=matchMedia('(prefers-reduced-motion:reduce)');let lt=0,el=0,held=-1,busy=0;for(const n of['touchstart','touchmove','scroll'])$('home').addEventListener(n,()=>{busy=performance.now()+500},{passive:true});addEventListener('scroll',()=>{busy=performance.now()+500},{passive:true});place(V[0][1],V[0][2]);say(...V[0]);
+let going=false;const tick=t=>{if(document.hidden||$('home').hidden||$('tl').hidden||still.matches){going=false;lt=0;return}requestAnimationFrame(tick);if(t-homeAt<700||t<busy){lt=0;return}if(t-lt<32)return;el+=lt?Math.min(80,t-lt):0;lt=t;const i=Math.floor(el/(H+M))%V.length,u=(el%(H+M)-H)/M,a=V[i],b=V[(i+1)%V.length];if(u<=0){if(held!=i){held=i;place(a[1],a[2]);say(...a)}return}held=-1;const e=u*u*(3-2*u),la=a[1]+(b[1]-a[1])*e,cg=a[2]+(b[2]-a[2])*e;place(la,cg);say('',la,cg)};
+// runs only while the menu is on screen
+const wake=()=>{if(!going&&!$('home').hidden&&!document.hidden){going=true;requestAnimationFrame(tick)}};new MutationObserver(wake).observe($('home'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(wake).observe($('tl'),{attributes:true,attributeFilter:['hidden']});document.addEventListener('visibilitychange',wake);wake()}
 }
 // ---- search from the main screen. The index is read from the pages themselves.
 {let ix;const norm=t=>t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[₀-₉]/g,c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).replace(/[^a-z0-9.%]+/g,' ').trim();
