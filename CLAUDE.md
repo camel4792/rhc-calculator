@@ -6,3 +6,5 @@ For any change:
 3. Run `python3 build_artifact.py OUTPUT.html` and publish the output to the artifact URL above.
 
 Never edit the artifact copy directly. If the artifact was changed elsewhere, bring that change into `index.html` first.
+
+Andrew uses this as a home screen app on an iPhone with a Dynamic Island. iOS blurs a strip that reaches below `safe-area-inset-top`, so a bar pinned right at that inset looks blurry. In `display-mode:standalone` the title and tabs are fixed and only the tab panels scroll. Keep it that way.
