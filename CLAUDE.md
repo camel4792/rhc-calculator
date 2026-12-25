@@ -24,3 +24,5 @@ Every weight box has a kg/lb switch, shared across the app and back to kg on eac
 Structural (`tavr`, `tsp`, `teer`, `laao`, `pfo`): valve tables are `S3`, `EV`, `NV` and Watchman sizes are `WM`; check them against the current instructions before changing them. The drawing at the top of the main screen is the coronary model turning through named views; it stops when hidden and with reduced motion.
 
 Pages with tabs change by a left or right swipe. The left 32px is left alone for the phone's back swipe. Going back must land the menu where it was: iOS shows a snapshot during the swipe, so any jump afterward looks like a glitch.
+
+Pimp mode (`quiz`): written questions are in `QA` as topic, question, answer, page id. Picture and angle questions are read off the pages, so they follow changes there. When a fact changes on a page, change its `QA` answer too. Progress is in `localStorage['cath-quiz']`, keyed by the question text.
