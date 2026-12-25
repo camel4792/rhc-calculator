@@ -59,8 +59,8 @@ pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;bor
 <div><section><h2>Calculated</h2><ul id="warn" role="status"></ul><dl id="out"></dl></section>
 <section><h2 id="rh">Report</h2><pre id="rep"></pre><div class="b"><button type="button" id="copy">Copy report</button><button type="button" id="save">Save study</button><button type="button" id="ex">Load example</button><button type="button" id="clr">Clear</button></div><p class="n" id="msg" role="status"></p>
 <p class="n">PVR and SVR use the Fick output. Assumed VO₂ can differ substantially from measured VO₂. Initials stay out of the copied report. Verify results before charting.</p></section>
-<section><h2>Saved studies</h2><ul id="list"></ul><p class="n">Saved only on this device, in this browser or app. Anyone who can open it here can see them. Clearing website data or removing the app deletes them.</p></section></div></div>
-<section class="in eq"><h2>Equations for doing it by hand</h2><dl>
+<section><h2>Saved studies</h2><ul id="list"></ul><p class="n">A study saves by itself once every number is in, and edits update that entry while the initials and most of the numbers stay the same. Press Clear before the next patient. Saved only on this device, in this browser or app. Anyone who can open it here can see them. Clearing website data or removing the app deletes them.</p></section></div></div>
+<section class="in eq"><h2>Equations</h2><dl>
 <div><dt>MAP</dt><dd>(SBP + 2 × DBP) ÷ 3<small>mmHg</small></dd></div>
 <div><dt>Mean PA</dt><dd>(PA systolic + 2 × PA diastolic) ÷ 3<small>mmHg</small></dd></div>
 <div><dt>TPG</dt><dd>mean PA − PCWP<small>mmHg</small></dd></div>
@@ -168,8 +168,8 @@ $('fm').addEventListener('input',e=>{const t=e.target;
  if(t.value=='.'&&from&&next(from)==t&&!from.value.includes('.')){t.value='';from.value+='.';const p=from;from=null;p.focus();p.setSelectionRange(9,9);go();return}
  from=null;const n=next(t);
  if(/^insert/.test(e.inputType||'')&&done[t.id]?.test(t.value)&&n&&!n.value){from=t;n.focus()}});
-const fill=(o,sp)=>{S=sp?JSON.parse(JSON.stringify(sp)):{ino:{},mcs:{}};$('init').value=o._i||'';sup();all.forEach(e=>e.value=o[e.id]??def[e.id]??'');go()};
-$('ex').onclick=()=>{fill({hr:78,sbp:118,dbp:70,bsa:'2.00',hgb:12,sao:96,pas:62,ra:10,rvs:48,rvd:9,pasy:48,pad:22,pw:18},{ino:{Milrinone:{v:'0.25',u:'mcg/kg/min'}},mcs:{None:1}});$('msg').textContent='Example numbers loaded, not a real patient. Press Clear before entering your own.'};
+const fill=(o,sp)=>{flush();cur=null;sample=false;S=sp?JSON.parse(JSON.stringify(sp)):{ino:{},mcs:{}};$('init').value=o._i||'';sup();all.forEach(e=>e.value=o[e.id]??def[e.id]??'');go()};
+$('ex').onclick=()=>{fill({hr:78,sbp:118,dbp:70,bsa:'2.00',hgb:12,sao:96,pas:62,ra:10,rvs:48,rvd:9,pasy:48,pad:22,pw:18},{ino:{Milrinone:{v:'0.25',u:'mcg/kg/min'}},mcs:{None:1}});sample=true;$('msg').textContent='Example numbers loaded, not a real patient, so they won’t save automatically. Press Clear before entering your own.'};
 $('clr').onclick=()=>{fill({});$('msg').textContent='';$('fm').scrollIntoView({block:'start'})};
 // saved studies live in this browser only
 const KEY='rhc-studies';
@@ -180,15 +180,32 @@ const same=d=>JSON.stringify(d)==JSON.stringify(snap());
 const empty=()=>{const d=snap();return!d._i&&!Object.keys(S.ino).length&&!Object.keys(S.mcs).length&&all.every(e=>d[e.id]==(def[e.id]??''))};
 let ask='';
 const when=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-function list(){const a=load();$('list').innerHTML=a.map(x=>{const d=x.d,n=k=>esc(d[k]||'—');return`<li><div><b>${esc(d._i||'No initials')}</b><small>${esc(when(x.t))}</small><small>RA ${n('ra')}, PA ${n('pasy')}/${n('pad')}, PCWP ${n('pw')}</small></div><button type="button" data-o="${x.t}">${ask=='o'+x.t?'Replace unsaved?':'Open'}</button><button type="button" data-d="${x.t}">${ask=='d'+x.t?'Delete for good?':'Delete'}</button></li>`}).join('')||'<li class="n">None yet. Press Save study to keep one here.</li>'}
+function list(){const a=load();$('list').innerHTML=a.map(x=>{const d=x.d,n=k=>esc(d[k]||'—');return`<li><div><b>${esc(d._i||'No initials')}</b><small>${esc(when(x.t))}</small>${x.e-x.t>KEEP?`<small>Edited ${esc(when(x.e))}</small>`:''}<small>RA ${n('ra')}, PA ${n('pasy')}/${n('pad')}, PCWP ${n('pw')}</small></div><button type="button" data-o="${x.t}">${ask=='o'+x.t?'Replace unsaved?':'Open'}</button><button type="button" data-d="${x.t}">${ask=='d'+x.t?'Delete for good?':'Delete'}</button></li>`}).join('')||'<li class="n">None yet.</li>'}
+// Entry: t first saved, e last edited, d data, b data as it stood once left alone for 10 minutes.
+// Edits update the same entry while the initials match and no more than 3 settled numbers change; otherwise a new entry starts and the old one goes back to b.
+let cur=null,sample=false,timer=0;
+const KEEP=10*60e3;
+function keep(){clearTimeout(timer);timer=0;const a=load(),d=snap();if(a.some(x=>same(x.d)))return'same';
+ const x=a.find(y=>y.t==cur&&(!y.d._i||d._i.startsWith(y.d._i))),now=Date.now();let up=!!x;
+ if(x){if(now-(x.e||x.t)>KEEP)x.b=x.d;
+  if(x.b&&all.filter(f=>x.b[f.id]&&x.b[f.id]!=d[f.id]).length>3){x.d={...x.d,...Object.fromEntries(Object.entries(x.b).filter(([,v])=>v))};up=false}}
+ if(up){x.d=d;x.e=now}else{let t=Date.now();while(a.some(y=>y.t==t))t++;cur=t;a.unshift({t,d})}
+ if(!store(a))return'fail';navigator.storage?.persist?.().catch(()=>{});ask='';list();return'ok'}
+const FAIL='Couldn’t save in this browser. Copy the report instead.';
+const complete=()=>{const v=calc().v;return['hr','bsa','hgb','sao','pas','ra','rvs','rvd','pasy','pad','pw'].every(i=>ok(v[i]))&&v.sao>v.pas&&(ok(v.mapm)||ok(v.sbp)&&ok(v.dbp))};
+function auto(){timer=0;if(sample||!complete())return;const y=load().find(x=>x.t==cur);if(y&&y.d._i&&!snap()._i)return;
+ const k=keep();if(k=='ok')$('msg').textContent='Saved automatically'+($('init').value.trim()?'.':', without initials so far.');else if(k=='fail')$('msg').textContent=FAIL}
+const later=()=>{clearTimeout(timer);timer=setTimeout(auto,1500)};
+$('fm').addEventListener('input',later);
+$('fm').addEventListener('click',e=>{if(e.target.closest('.ch button'))later()});
+const flush=()=>{if(timer){clearTimeout(timer);auto()}};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 $('save').onclick=()=>{ask='';if(empty()){$('msg').textContent='Enter some numbers first.';return}
- const a=load();if(a.some(x=>same(x.d))){$('msg').textContent='This study is already saved.';return}
- const ok1=store([{t:Date.now(),d:snap()},...a]);$('msg').textContent=ok1?($('init').value.trim()?'Saved on this device.':'Saved on this device, without initials.'):'Couldn’t save in this browser. Copy the report instead.';
- if(ok1)navigator.storage?.persist?.().catch(()=>{});list()};
+ const k=keep();$('msg').textContent=k=='same'?'This study is already saved.':k=='fail'?FAIL:$('init').value.trim()?'Saved on this device.':'Saved on this device, without initials.'};
 $('list').onclick=e=>{const{o,d}=e.target.dataset;if(!o&&!d)return;const a=load(),x=a.find(y=>y.t==(o||d));if(!x){list();return}
  if(d){if(ask!='d'+d){ask='d'+d;list();$('list').querySelector(`[data-d="${d}"]`).focus();return}ask='';if(!store(a.filter(y=>y!==x)))$('msg').textContent='Couldn’t delete it.';list();return}
  if(!empty()&&!a.some(y=>same(y.d))&&ask!='o'+o){ask='o'+o;list();$('list').querySelector(`[data-o="${o}"]`).focus();return}
- ask='';fill(x.d,x.d._s);list();$('msg').textContent=`Opened ${x.d._i||'the study'}, saved ${when(x.t)}.`;$('rh').scrollIntoView({block:'start'})};
+ ask='';fill(x.d,x.d._s);cur=x.t;list();$('msg').textContent=`Opened ${x.d._i||'the study'}, saved ${when(x.t)}.`;$('rh').scrollIntoView({block:'start'})};
 addEventListener('storage',list);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('rep').textContent);$('msg').textContent=$('rep').textContent.includes('—')?'Copied. Some values are still blank.':'Copied.'}catch{const s=getSelection();s.selectAllChildren($('rep'));$('msg').textContent='Couldn’t copy automatically. The report is selected, so copy it from there.'}};
 const ro=new ResizeObserver(()=>last&&draw(last));ro.observe($('tr'));sup();go();list();
