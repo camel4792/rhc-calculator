@@ -6,6 +6,16 @@
 <meta name="theme-color" content="#123a6b">
 <link rel="apple-touch-icon" href="icon-heart.png"><link rel="icon" href="icon-heart.png"><link rel="manifest" href="manifest.json">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<script>{
+// Site only: browsers may hold the page for 10 minutes, so look for a newer copy on opening and load it if nothing has been typed.
+let busy=false;
+const untouched=()=>[...document.querySelectorAll('#fm input')].every(e=>e.value==e.defaultValue)&&!document.querySelector('#fm [aria-pressed=true]');
+const check=async()=>{if(busy||document.hidden)return;busy=true;try{
+ const r=await fetch(location.pathname+location.search,{cache:'reload'}),m=r.headers.get('last-modified');await r.text();
+ if(r.ok&&m&&Date.parse(m)>Date.parse(document.lastModified)+1000&&untouched()&&sessionStorage.getItem('rhc-up')!=m){sessionStorage.setItem('rhc-up',m);location.reload()}
+}catch{}busy=false};
+addEventListener('load',check);document.addEventListener('visibilitychange',check);
+}</script>
 <title>Right heart cath calculator</title>
 <meta name="description" content="Right heart catheterization (RHC) hemodynamics calculator. Enter inotropes and mechanical support such as LVAD or Impella, vitals, hemoglobin, saturations and RA, RV, PA and wedge pressures to get MAP, TPG, PVR, SVR, PAPi and assumed Fick cardiac output and index, then copy the finished report or save the study on the device under patient initials, which ends with a drafted interpretation of filling pressures, pulmonary hypertension and output. A Reference tab lists the equations and the cutoffs used. Shows a blue pressure trace drawn from the entered numbers.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
