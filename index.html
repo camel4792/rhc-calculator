@@ -4,15 +4,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RHC Calc"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#123a6b">
-<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
-<style>body{margin:0}</style>
+<link rel="apple-touch-icon" href="icon-heart.png"><link rel="icon" href="icon-heart.png"><link rel="manifest" href="manifest.json">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 <title>Right heart cath calculator</title>
-<meta name="description" content="Right heart catheterization (RHC) hemodynamics calculator. Enter inotropes and mechanical support such as LVAD or Impella, vitals, hemoglobin, saturations and RA, RV, PA and wedge pressures to get MAP, TPG, PVR, SVR, PAPi and assumed Fick cardiac output and index, then copy the finished report, which ends with a drafted interpretation of filling pressures, pulmonary hypertension and output. Equations are listed at the bottom for hand calculation. Shows a blue pressure trace drawn from the entered numbers.">
+<meta name="description" content="Right heart catheterization (RHC) hemodynamics calculator. Enter inotropes and mechanical support such as LVAD or Impella, vitals, hemoglobin, saturations and RA, RV, PA and wedge pressures to get MAP, TPG, PVR, SVR, PAPi and assumed Fick cardiac output and index, then copy the finished report or save the study on the device under patient initials, which ends with a drafted interpretation of filling pressures, pulmonary hypertension and output. Equations are listed at the bottom for hand calculation. Shows a blue pressure trace drawn from the entered numbers.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1826);--ink:light-dark(#10243a,#e8f0f8);--soft:light-dark(#4c6075,#a5b8cb);--line:light-dark(#8295a8,#5a7088);--rule:light-dark(#d5dde5,#26394d);--red:light-dark(#b3202f,#ff8b90);--blue:light-dark(#174a86,#8fc1f7)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+body::before{content:"";position:fixed;z-index:5;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#123a6b}html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1180px;margin:auto}
@@ -32,9 +33,8 @@ i{font-style:normal;color:var(--soft);font-size:14px;width:62px}
 details{border-top:1px solid var(--rule);margin-top:6px}summary{min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:600;cursor:pointer}
 button{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}
 #copy{background:#123a6b;border-color:#5b8cc4;color:#fff}
-.nx{display:none;width:62px;padding:0;background:#123a6b;border-color:#5b8cc4;color:#fff}.f:focus-within .nx{display:block}.f:focus-within i{display:none}
 .ch{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.ch button{padding:0 14px;font-weight:500}.ch button[aria-pressed=true]{background:#123a6b;border-color:#5b8cc4;color:#fff;font-weight:600}
-h3{font-size:16px;font-weight:600;margin:12px 0 0}.sup i,.sup .nx{width:82px}.sup .f:last-child{margin-bottom:6px}
+h3{font-size:16px;font-weight:600;margin:12px 0 0}.sup i{width:82px}.sup .f:last-child{margin-bottom:6px}
 select{height:44px;font:400 16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px}
 .wide{width:min(210px,48vw);text-align:left;padding:0 10px}
 .b{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -45,6 +45,7 @@ dd{margin:0;font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}dd 
 .eq{margin-top:40px!important}.eq dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 clamp(24px,4vw,56px)}
 .eq dl div{grid-template-columns:7.5em minmax(0,1fr)}.eq dd{font-size:17px;font-weight:600}.eq dd small{display:block;font-size:13px;font-weight:400}
 label small{display:block;font-weight:700;color:var(--blue)}
+#list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}#list li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule)}#list li>div{flex:1 1 150px}#list b{font-size:18px}#list small{display:block;font-size:14px;color:var(--soft)}
 #warn{color:var(--red);font-weight:600;margin:0 0 12px;padding:0;list-style:none}
 pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;border:1px solid var(--rule);border-radius:6px;padding:14px}
 .n{font-size:13px;color:var(--soft)}
@@ -56,8 +57,9 @@ pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;bor
 <p>Schematic trace, scaled to the pressures you enter. Dashed means not entered yet.</p></div></header>
 <main class="band"><div class="in cols"><form id="fm" autocomplete="off"></form>
 <div><section><h2>Calculated</h2><ul id="warn" role="status"></ul><dl id="out"></dl></section>
-<section><h2 id="rh">Report</h2><pre id="rep"></pre><div class="b"><button type="button" id="copy">Copy report</button><button type="button" id="ex">Load example</button><button type="button" id="clr">Clear</button></div><p class="n" id="msg" role="status"></p>
-<p class="n">PVR and SVR use the Fick output. Assumed VO₂ can differ substantially from measured VO₂. Nothing you type is saved. Verify results before charting.</p></section></div></div>
+<section><h2 id="rh">Report</h2><pre id="rep"></pre><div class="b"><button type="button" id="copy">Copy report</button><button type="button" id="save">Save study</button><button type="button" id="ex">Load example</button><button type="button" id="clr">Clear</button></div><p class="n" id="msg" role="status"></p>
+<p class="n">PVR and SVR use the Fick output. Assumed VO₂ can differ substantially from measured VO₂. Initials stay out of the copied report. Verify results before charting.</p></section>
+<section><h2>Saved studies</h2><ul id="list"></ul><p class="n">Saved only on this device, in this browser or app. Anyone who can open it here can see them. Clearing website data or removing the app deletes them.</p></section></div></div>
 <section class="in eq"><h2>Equations for doing it by hand</h2><dl>
 <div><dt>MAP</dt><dd>(SBP + 2 × DBP) ÷ 3<small>mmHg</small></dd></div>
 <div><dt>Mean PA</dt><dd>(PA systolic + 2 × PA diastolic) ÷ 3<small>mmHg</small></dd></div>
@@ -89,16 +91,16 @@ const G=[['Patient',[['Heart rate',['hr'],'bpm'],['Systemic BP',['sbp','dbp'],'m
 ['Measured means and Fick assumptions',[['Measured MAP',['mapm'],'mmHg'],['Measured mean PA',['mpam'],'mmHg'],['Assumed VO₂',['vo'],'mL/min/m²'],['O₂ constant',['k'],'mL/g']]]]];
 const names={sbp:'systolic',dbp:'diastolic',rvs:'systolic',rvd:'diastolic',pasy:'systolic',pad:'diastolic'};
 const ph={mapm:'auto',mpam:'auto'},def={vo:125,k:1.36};
-const row=([l,ids,u])=>`<div class="f"><label for="${ids[0]}">${l}${ids[0]=="sbp"||ids[0]=="pasy"?`<small id="m_${ids[0]}"></small>`:""}</label><span>${ids.map(i=>`<input id="${i}" inputmode="decimal" aria-label="${l} ${names[i]||''}" placeholder="${ph[i]||(names[i]||'').slice(0,3)}" value="${def[i]||''}">`).join('/')}<i>${u}</i><button type="button" class="nx" tabindex="-1">Next</button></span></div>`;
-$('fm').innerHTML=`<section class="sup"><h2>Support during the study</h2><div id="sup"></div><p class="n" id="hint" role="status"></p></section>`+G.map(([h,r,[s,x]])=>`<section><h2>${h}</h2>${r.map(row).join('')}<details><summary>${s}</summary>${x.map(row).join('')}</details></section>`).join('');
-const all=[...document.querySelectorAll('input')];
+const row=([l,ids,u])=>`<div class="f"><label for="${ids[0]}">${l}${ids[0]=="sbp"||ids[0]=="pasy"?`<small id="m_${ids[0]}"></small>`:""}</label><span>${ids.map(i=>`<input id="${i}" inputmode="decimal" aria-label="${l} ${names[i]||''}" placeholder="${ph[i]||(names[i]||'').slice(0,3)}" value="${def[i]||''}">`).join('/')}<i>${u}</i></span></div>`;
+$('fm').innerHTML=`<section><div class="f"><label for="init"><b>Patient initials</b></label><span><input id="init" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" style="width:96px"></span></div></section><section class="sup"><h2>Support during the study</h2><div id="sup"></div><p class="n" id="hint" role="status"></p></section>`+G.map(([h,r,[s,x]])=>`<section><h2>${h}</h2>${r.map(row).join('')}<details><summary>${s}</summary>${x.map(row).join('')}</details></section>`).join('');
+const all=[...document.querySelectorAll('input:not(#init)')];
 // support: name -> [prefix, unit, alternative unit]
 const SUP=[['ino','Inotropes',{Milrinone:['','mcg/kg/min'],Dobutamine:['','mcg/kg/min'],Dopamine:['','mcg/kg/min'],Epinephrine:['','mcg/kg/min','mcg/min'],Norepinephrine:['','mcg/kg/min','mcg/min'],Other:0}],
 ['mcs','Mechanical support',{LVAD:['','rpm'],Impella:['P-',''],IABP:['1:',''],'VA-ECMO':['','L/min'],Other:0}]];
 let S={ino:{},mcs:{}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 function sup(){$('sup').innerHTML=SUP.map(([k,t,o])=>`<h3>${t}</h3><div class="ch" role="group" aria-label="${t}">${['None',...Object.keys(o)].map(n=>`<button type="button" data-k="${k}" data-n="${n}" aria-pressed="${!!S[k][n]}">${n}</button>`).join('')}</div>`+Object.keys(o).filter(n=>S[k][n]).map(n=>{const d=o[n],x=S[k][n],id=k+'_'+n;
- return`<div class="f"><label for="${id}">${n=='Other'?'Other, with dose or setting':n=='Impella'?'Impella P-level':n=='IABP'?'IABP ratio':n=='LVAD'?'LVAD speed':n=='VA-ECMO'?'VA-ECMO flow':n+' dose'}</label><span>${d?d[0]:''}<input id="${id}" data-k="${k}" data-n="${n}" ${d?'inputmode="decimal"':'class="wide"'} value="${esc(x.v)}">${!d?'':d[2]?`<select id="${id}_u" data-k="${k}" data-n="${n}" aria-label="${n} unit">${[d[1],d[2]].map(u=>`<option${u==x.u?' selected':''}>${u}</option>`).join('')}</select>`:`<i>${d[1]}</i><button type="button" class="nx" tabindex="-1">Next</button>`}</span></div>`}).join('')).join('');
+ return`<div class="f"><label for="${id}">${n=='Other'?'Other, with dose or setting':n=='Impella'?'Impella P-level':n=='IABP'?'IABP ratio':n=='LVAD'?'LVAD speed':n=='VA-ECMO'?'VA-ECMO flow':n+' dose'}</label><span>${d?d[0]:''}<input id="${id}" data-k="${k}" data-n="${n}" ${d?'inputmode="decimal"':'class="wide"'} value="${esc(x.v)}">${!d?'':d[2]?`<select id="${id}_u" data-k="${k}" data-n="${n}" aria-label="${n} unit">${[d[1],d[2]].map(u=>`<option${u==x.u?' selected':''}>${u}</option>`).join('')}</select>`:`<i>${d[1]}</i>`}</span></div>`}).join('')).join('');
  $('hint').textContent=S.mcs['VA-ECMO']?'On VA-ECMO, Fick output, PVR and SVR may not be valid. If flow is non-pulsatile, enter a measured MAP under Pressures.':S.mcs.LVAD||S.mcs.Impella?'If the pulse is weak or absent, enter a measured MAP under Pressures instead of systolic and diastolic.':''}
 const sline=(k,o)=>S[k].None?'None':Object.keys(o).filter(n=>S[k][n]).map(n=>{const x=S[k][n],v=x.v.trim(),d=o[n];return n=='Other'?v||'Other —':v?`${n} ${d[0]}${v}${x.u?' '+x.u:''}`:n}).join(', ')||'—';
 $('fm').addEventListener('click',e=>{const b=e.target.closest('.ch button');if(!b)return;const{k,n}=b.dataset,o=SUP.find(x=>x[0]==k)[2];
@@ -157,12 +159,8 @@ $('fm').addEventListener('submit',e=>e.preventDefault());
 const vis=()=>[...$('fm').querySelectorAll('input')].filter(x=>!x.closest('details:not([open])'));
 const next=e=>{const l=vis();return l[l.indexOf(e)+1]};
 const step=e=>{const n=next(e);if(n){n.focus();n.select()}else{e.blur();$('rh').scrollIntoView({block:'start'})}};
-let cur=all[0],from=null;
-$('fm').addEventListener('focusin',e=>{if(e.target.matches('input'))cur=e.target});
+let from=null;
 $('fm').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('input')){e.preventDefault();step(e.target)}});
-$('fm').addEventListener('pointerdown',e=>{if(e.target.matches('.nx'))e.preventDefault()});
-$('fm').addEventListener('mousedown',e=>{if(e.target.matches('.nx'))e.preventDefault()});
-$('fm').addEventListener('click',e=>{if(e.target.matches('.nx'))step(cur)});
 // a field is finished once no further digit would make sense
 const big=/^([3-9]\d|\d{3}|\d+\.\d)$/,two=/^(\d{2}|\d+\.\d)$/,sat=/^([2-9]\d|100|\d\d\.\d)$/;
 const done={hr:big,sbp:big,dbp:big,rvs:big,pasy:big,rvd:two,pad:two,ra:two,sao:sat,pas:sat,hgb:/^\d{1,2}\.\d$/,bsa:/^\d\.\d\d$/};
@@ -170,12 +168,31 @@ $('fm').addEventListener('input',e=>{const t=e.target;
  if(t.value=='.'&&from&&next(from)==t&&!from.value.includes('.')){t.value='';from.value+='.';const p=from;from=null;p.focus();p.setSelectionRange(9,9);go();return}
  from=null;const n=next(t);
  if(/^insert/.test(e.inputType||'')&&done[t.id]?.test(t.value)&&n&&!n.value){from=t;n.focus()}});
-const fill=(o,sp)=>{S=sp||{ino:{},mcs:{}};sup();all.forEach(e=>e.value=o[e.id]??def[e.id]??'');go()};
+const fill=(o,sp)=>{S=sp?JSON.parse(JSON.stringify(sp)):{ino:{},mcs:{}};$('init').value=o._i||'';sup();all.forEach(e=>e.value=o[e.id]??def[e.id]??'');go()};
 $('ex').onclick=()=>{fill({hr:78,sbp:118,dbp:70,bsa:'2.00',hgb:12,sao:96,pas:62,ra:10,rvs:48,rvd:9,pasy:48,pad:22,pw:18},{ino:{Milrinone:{v:'0.25',u:'mcg/kg/min'}},mcs:{None:1}});$('msg').textContent='Example numbers loaded, not a real patient. Press Clear before entering your own.'};
 $('clr').onclick=()=>{fill({});$('msg').textContent='';$('fm').scrollIntoView({block:'start'})};
+// saved studies live in this browser only
+const KEY='rhc-studies';
+const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
+const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch{return false}};
+const snap=()=>({_i:$('init').value.trim().toUpperCase(),_s:JSON.parse(JSON.stringify(S)),...Object.fromEntries(all.map(e=>[e.id,e.value.trim()]))});
+const same=d=>JSON.stringify(d)==JSON.stringify(snap());
+const empty=()=>{const d=snap();return!d._i&&!Object.keys(S.ino).length&&!Object.keys(S.mcs).length&&all.every(e=>d[e.id]==(def[e.id]??''))};
+let ask='';
+const when=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+function list(){const a=load();$('list').innerHTML=a.map(x=>{const d=x.d,n=k=>esc(d[k]||'—');return`<li><div><b>${esc(d._i||'No initials')}</b><small>${esc(when(x.t))}</small><small>RA ${n('ra')}, PA ${n('pasy')}/${n('pad')}, PCWP ${n('pw')}</small></div><button type="button" data-o="${x.t}">${ask=='o'+x.t?'Replace unsaved?':'Open'}</button><button type="button" data-d="${x.t}">${ask=='d'+x.t?'Delete for good?':'Delete'}</button></li>`}).join('')||'<li class="n">None yet. Press Save study to keep one here.</li>'}
+$('save').onclick=()=>{ask='';if(empty()){$('msg').textContent='Enter some numbers first.';return}
+ const a=load();if(a.some(x=>same(x.d))){$('msg').textContent='This study is already saved.';return}
+ const ok1=store([{t:Date.now(),d:snap()},...a]);$('msg').textContent=ok1?($('init').value.trim()?'Saved on this device.':'Saved on this device, without initials.'):'Couldn’t save in this browser. Copy the report instead.';
+ if(ok1)navigator.storage?.persist?.().catch(()=>{});list()};
+$('list').onclick=e=>{const{o,d}=e.target.dataset;if(!o&&!d)return;const a=load(),x=a.find(y=>y.t==(o||d));if(!x){list();return}
+ if(d){if(ask!='d'+d){ask='d'+d;list();$('list').querySelector(`[data-d="${d}"]`).focus();return}ask='';if(!store(a.filter(y=>y!==x)))$('msg').textContent='Couldn’t delete it.';list();return}
+ if(!empty()&&!a.some(y=>same(y.d))&&ask!='o'+o){ask='o'+o;list();$('list').querySelector(`[data-o="${o}"]`).focus();return}
+ ask='';fill(x.d,x.d._s);list();$('msg').textContent=`Opened ${x.d._i||'the study'}, saved ${when(x.t)}.`;$('rh').scrollIntoView({block:'start'})};
+addEventListener('storage',list);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('rep').textContent);$('msg').textContent=$('rep').textContent.includes('—')?'Copied. Some values are still blank.':'Copied.'}catch{const s=getSelection();s.selectAllChildren($('rep'));$('msg').textContent='Couldn’t copy automatically. The report is selected, so copy it from there.'}};
-const ro=new ResizeObserver(()=>last&&draw(last));ro.observe($('tr'));sup();go();
-const st=window.claude?.hot;st?.snapshot?.(()=>({...Object.fromEntries(all.map(e=>[e.id,e.value])),_s:S}));
+const ro=new ResizeObserver(()=>last&&draw(last));ro.observe($('tr'));sup();go();list();
+const st=window.claude?.hot;st?.snapshot?.(()=>({...Object.fromEntries(all.map(e=>[e.id,e.value])),_s:S,_i:$('init').value}));
 const boot=d=>{if(d&&Object.keys(d).length)fill(d,d._s)};st?.ready?st.ready(boot):boot(st?.data);
 }</script>
 
