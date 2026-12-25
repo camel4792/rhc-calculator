@@ -9,4 +9,8 @@ Never edit the artifact copy directly. If the artifact was changed elsewhere, br
 
 Andrew uses this as a home screen app on an iPhone with a Dynamic Island. iOS blurs a strip that reaches below `safe-area-inset-top`, so a bar pinned right at that inset looks blurry. In `display-mode:standalone` the title and tabs are fixed and only the tab panels scroll. Keep it that way. On his phone the blur reached about 25px below the inset, so the first text starts about 38px below it.
 
-Tabs: Calculator, Wires (data in `WR`), Catheters (data and drawings in `CT`), Reference. Every wire and catheter fact needs a source; the sources are listed at the bottom of each tab.
+Structure: a main screen (`#home`) links to sections. `SEC` lists each section and its pages; pages are `#p-<id>` addresses. Page ids must not clash with calculator input ids (`rvs`, `pas`, `sao`...). Data lives in arrays: `WR` wires, `CT` catheters (`CK` marks diagnostic or guide), `MD` doses, `SC` drug scenarios, `VW` waveforms, `ST` stent limits.
+
+Andrew wants: calculator and reference together under Right heart cath; wires with catheters; medications with the contrast limit; mechanical support as its own section; angiographic views as a simple reference, not interactive.
+
+Every dose, size and cutoff needs a source, linked at the bottom of its page. Recheck the dose math against the drug labels after any change to `MD`.
