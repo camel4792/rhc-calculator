@@ -42,6 +42,7 @@ input{width:68px;height:44px;font:600 17px Figtree,system-ui,sans-serif;text-ali
 input::placeholder{color:var(--soft);font-weight:400;font-size:14px}
 i{font-style:normal;color:var(--soft);font-size:14px;width:62px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+#mapm::placeholder,#mpam::placeholder,#tci::placeholder{font-size:17px}input.au{color:var(--soft);font-weight:400}
 details{border-top:1px solid var(--rule);margin-top:6px}summary{min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:600;cursor:pointer}
 button{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 16px Figtree,system-ui,sans-serif;cursor:pointer}
 #copy{background:#123a6b;border-color:#5b8cc4;color:#fff}
@@ -109,8 +110,8 @@ const G=[['Patient',[['Heart rate',['hr'],'bpm'],['Systemic BP',['sbp','dbp'],'m
 ['Measured means and Fick assumptions',[['Measured MAP',['mapm'],'mmHg'],['Measured mean PA',['mpam'],'mmHg'],['Assumed VO₂',['vo'],'mL/min/m²'],['O₂ constant',['k'],'mL/g']]]],
 ['Thermodilution',[['Cardiac output',['tco'],'L/min'],['Cardiac index',['tci'],'L/min/m²']]]];
 const names={sbp:'systolic',dbp:'diastolic',rvs:'systolic',rvd:'diastolic',pasy:'systolic',pad:'diastolic'};
-const ph={mapm:'auto',mpam:'auto',tci:'auto'},def={vo:125,k:1.36};
-const row=([l,ids,u])=>`<div class="f"><label for="${ids[0]}">${l}${ids[0]=="sbp"||ids[0]=="pasy"||ids[0]=="tco"?`<small id="m_${ids[0]}"></small>`:""}</label><span>${ids.map(i=>`<input id="${i}" inputmode="decimal" aria-label="${l} ${names[i]||''}" placeholder="${ph[i]||(names[i]||'').slice(0,3)}" value="${def[i]||''}">`).join('/')}<i>${u}</i></span></div>`;
+const ph={},def={vo:125,k:1.36};
+const row=([l,ids,u])=>`<div class="f"><label for="${ids[0]}">${l}${ids[0]=="sbp"||ids[0]=="pasy"?`<small id="m_${ids[0]}"></small>`:""}</label><span>${ids.map(i=>`<input id="${i}" inputmode="decimal" aria-label="${l} ${names[i]||''}" placeholder="${ph[i]||(names[i]||'').slice(0,3)}" value="${def[i]||''}">`).join('/')}<i>${u}</i></span></div>`;
 $('fm').innerHTML=`<section><div class="f"><label for="init"><b>Patient initials</b></label><span><input id="init" maxlength="5" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" style="width:96px"></span></div></section><section class="sup"><h2>Support during the study</h2><div id="sup"></div><p class="n" id="hint" role="status"></p></section>`+G.map(([h,r,m])=>`<section><h2>${h}</h2>${r.map(row).join('')}${m?`<details><summary>${m[0]}</summary>${m[1].map(row).join('')}</details>`:''}</section>`).join('');
 const all=[...document.querySelectorAll('input:not(#init)')];
 // support: name -> [prefix, unit, alternative unit]
@@ -180,7 +181,9 @@ tabs.forEach(x=>{$('t_'+x).onclick=()=>show(x);$('t_'+x).onkeydown=e=>{if(!/^Arr
 let last;
 function go(){const r=last=calc();$('warn').innerHTML=r.w.map(x=>`<li>${x}</li>`).join('');
  $('out').innerHTML=[['MAP',$('mapm').value.trim()?'measured':'',f(r.map),'mmHg'],['Mean PA',$('mpam').value.trim()?'measured':'',f(r.mpa),'mmHg'],['TPG','',f(r.tpg),'mmHg'],['PVR','',f(r.pvr,1),'WU'],['SVR','',f(r.svr),'dynes·sec/cm⁵'],['PAPi','',f(r.papi,1),''],['Fick CO','',f(r.co,2),'L/min'],['Fick CI','',f(r.ci,2),'L/min/m²']].map(([a,b,c,u])=>`<div><dt>${a}${b?`<small>${b}</small>`:''}</dt><dd>${c} <small>${u}</small></dd></div>`).join('');
- $('m_sbp').textContent='MAP '+f(r.map);$('m_tco').textContent=$('tci').value.trim()?'':'Index '+f(r.tci,2);$('m_pasy').textContent='Mean '+f(r.mpa);$('rep').textContent=report(r);draw(r)}
+ $('m_sbp').textContent='MAP '+f(r.map);// a worked-out value sits in its own empty box in gray; typing replaces it
+[['mapm',r.map,0],['mpam',r.mpa,0],['tci',r.tci,2]].forEach(([i,x,d])=>{if(!$(i).value.trim())$(i).placeholder=ok(x)?f(x,d):''});
+ $('bsa').classList.toggle('au',val('ht')>0&&val('wt')>0);$('m_pasy').textContent='Mean '+f(r.mpa);$('rep').textContent=report(r);draw(r)}
 $('fm').addEventListener('input',e=>{$('msg').textContent='';if(e.target.id=='ht'||e.target.id=='wt'){const h=val('ht'),w=val('wt');$('bsa').value=h>0&&w>0?Math.sqrt(h*w/3600).toFixed(2):''}else if(e.target.id=='bsa')$('ht').value=$('wt').value='';go()});
 $('fm').addEventListener('submit',e=>e.preventDefault());
 const vis=()=>[...$('fm').querySelectorAll('input')].filter(x=>!x.closest('details:not([open])'));
