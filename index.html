@@ -62,7 +62,7 @@ label small{display:block;font-weight:700;color:var(--blue)}
 pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;border:1px solid var(--rule);border-radius:6px;padding:14px}
 .n{font-size:13px;color:var(--soft)}
 /* Home screen app: title and tabs stay put and only the panel scrolls, so nothing slides under the status bar blur. */
-@media(display-mode:standalone){html,body{overflow:hidden}:root{height:100vh;padding-bottom:0}body{height:100%;display:flex;flex-direction:column}header,nav{flex:none}header{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}h1{font-size:22px;margin-bottom:2px}nav{position:relative;top:0}
+@media(display-mode:standalone){html,body{overflow:hidden}:root{height:100vh;padding-bottom:0}body{height:100%;display:flex;flex-direction:column}header,nav{flex:none}header{padding-top:calc(env(safe-area-inset-top,0px) + 36px)}h1{font-size:22px;margin-bottom:2px}nav{position:relative;top:0}
 #calc,#ref{flex:1;overflow:hidden auto;overscroll-behavior:contain;scroll-padding-top:12px}main{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:680px){.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
