@@ -23,8 +23,8 @@ Every weight box has a kg/lb switch, shared across the app and back to kg on eac
 
 Structural (`tavr`, `tsp`, `teer`, `laao`, `pfo`): valve tables are `S3`, `EV`, `NV` and Watchman sizes are `WM`; check them against the current instructions before changing them. The drawing at the top of the main screen is the coronary model turning through named views; it stops when hidden and with reduced motion.
 
-Pages with tabs change by a left or right swipe. The left 32px is left alone for the phone's back swipe. Going back must land the menu where it was: iOS shows a snapshot during the swipe, so any jump afterward looks like a glitch.
+Pages with tabs change by a left or right swipe. In the home screen app (`app`), page changes are not added to the browser history, on purpose: iOS holds a frozen snapshot over the page after its own back swipe, which felt like a one second freeze. The app does its own left edge swipe (first 32px) with `trail` and `back()`. In a browser, normal history is used; don't set `history.scrollRestoration` to manual, which can make iOS hold the snapshot longer. Going back must land the menu where it was.
 
 Pimp mode (`quiz`): written questions are in `QA` as topic, question, answer, page id. Picture and angle questions are read off the pages, so they follow changes there. When a fact changes on a page, change its `QA` answer too. Progress is in `localStorage['cath-quiz']`, keyed by the question text.
 
-Glossary terms are in `GL`: term, other names, meaning, kind (`GK`), page id or blank. They show up last in the main search. Update the count on the menu tile when adding terms.
+Glossary terms are in `GL`: term, other names, meaning, kind (`GK`), page id or blank. They show up last in the main search. The letter bar (`ga`) sits outside the page panel so it stays fixed. Update the count on the menu tile when adding terms.
