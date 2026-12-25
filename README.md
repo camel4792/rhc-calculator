@@ -1,4 +1,4 @@
-# Cath lab
+# Cath Guide
 
 Site: https://camel4792.github.io/rhc-calculator/
 

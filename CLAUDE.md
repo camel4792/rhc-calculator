@@ -1,4 +1,4 @@
-`index.html` is the single original of the Cath lab app (it began as the right heart cath calculator; keep the repository name so the address and home screen app keep working). Its Claude artifact copy is https://claude.ai/artifact/LStmSR1uSFGm1BrUEXuYmF. Andrew wants the two to always match.
+`index.html` is the single original of the Cath Guide app (it began as the right heart cath calculator; keep the repository name so the address and home screen app keep working). Its Claude artifact copy is https://claude.ai/artifact/LStmSR1uSFGm1BrUEXuYmF. Andrew wants the two to always match.
 
 For any change:
 1. Pull `main` first, so edits made on GitHub are kept.
@@ -28,3 +28,5 @@ Pages with tabs change by a left or right swipe. In the home screen app (`app`),
 Pimp mode (`quiz`): written questions are in `QA` as topic, question, answer, page id, and the question’s first wording (its progress key, so never change that part). Write a question as `the setup || what is being asked`. Andrew found short stems unclear: set the scene, spell out abbreviations, and ask for everything the answer gives. Picture and angle questions are read off the pages, so they follow changes there; `TRC` and `ANG` hold their setups by page heading. When a fact changes on a page, change its `QA` answer too. Progress is in `localStorage['cath-quiz']`, keyed by the question text.
 
 Glossary terms are in `GL`: term, other names, meaning, kind (`GK`), page id or blank. They show up last in the main search. The letter bar (`ga`) sits outside the page panel so it stays fixed. Update the count on the menu tile when adding terms. Write definitions in formal clinical language, as in a cardiology text; Andrew asked for this. Keep them short.
+
+The name on the main screen is Cath Guide, drawn as outlines (`#wm`, the Outfit typeface, light and bold) above a guidewire with a J-tip. The `h1` still holds the name for screen readers.
