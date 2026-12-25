@@ -16,3 +16,5 @@ Andrew wants: calculator and reference together under Right heart cath; wires wi
 Every dose, size and cutoff needs a source, linked at the bottom of its page. Recheck the dose math against the drug labels after any change to `MD`.
 
 `sw.js` (site only) keeps a copy for use without a signal; it always tries the network first. The main screen search builds its index from the headings and item names on the pages, so new content is found without extra work; `ALSO` adds nicknames. The view drawings come from a small 3D model in the script.
+
+Closure device animations are in `DV`: each device has parts and steps, and a step lists where each visible part sits. Check a change to a step against the device's instructions for use.
