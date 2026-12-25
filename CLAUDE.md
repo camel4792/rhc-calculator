@@ -26,3 +26,5 @@ Structural (`tavr`, `tsp`, `teer`, `laao`, `pfo`): valve tables are `S3`, `EV`, 
 Pages with tabs change by a left or right swipe. The left 32px is left alone for the phone's back swipe. Going back must land the menu where it was: iOS shows a snapshot during the swipe, so any jump afterward looks like a glitch.
 
 Pimp mode (`quiz`): written questions are in `QA` as topic, question, answer, page id. Picture and angle questions are read off the pages, so they follow changes there. When a fact changes on a page, change its `QA` answer too. Progress is in `localStorage['cath-quiz']`, keyed by the question text.
+
+Glossary terms are in `GL`: term, other names, meaning, kind (`GK`), page id or blank. They show up last in the main search. Update the count on the menu tile when adding terms.
