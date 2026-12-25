@@ -71,7 +71,7 @@ pre{font:15px/1.6 Figtree,system-ui,sans-serif;white-space:pre-wrap;margin:0;bor
 <nav class="band"><div class="in" role="tablist" aria-label="Sections"><button type="button" role="tab" id="t_calc" aria-controls="calc" aria-selected="true">Calculator</button><button type="button" role="tab" id="t_ref" aria-controls="ref" aria-selected="false" tabindex="-1">Reference</button></div></nav>
 <div id="calc" role="tabpanel" aria-labelledby="t_calc"><div class="band trace"><div class="in">
 <svg id="tr" role="img" aria-label="Schematic pressure trace through RA, RV, PA and wedge"></svg>
-<p>Schematic trace, scaled to the pressures you enter. Dashed means not entered yet.</p></div></div>
+<p>Schematic trace, scaled to the pressures you enter. Faint means not entered yet.</p></div></div>
 <main class="band"><div class="in cols"><form id="fm" autocomplete="off"></form>
 <div><section><h2>Calculated</h2><ul id="warn" role="status"></ul><dl id="out"></dl></section>
 <section><h2 id="rh">Report</h2><pre id="rep"></pre><div class="b"><button type="button" id="copy">Copy report</button><button type="button" id="save">Save study</button><button type="button" id="ex">Load example</button><button type="button" id="clr">Clear</button></div><p class="n" id="msg" role="status"></p>
@@ -157,16 +157,18 @@ function interp(r){const v=r.v,o=[],st=(x,lo,hi)=>x>hi?'Elevated':x<lo?'Low':'No
  if(ok(r.co)&&ok(r.ci)){const C=st(+f(r.co,2),4,8).replace('Elevated','High'),c=+f(r.ci,2),I=c>=2.3&&c<=2.7?'Borderline':st(c,2.5,4).replace('Elevated','High');
   o.push((C==I?`${C} cardiac output and index`:`${C} cardiac output and ${I.toLowerCase()} index`)+` by Fick (CI ${f(r.ci,2)} L/min/m²)`)}
  return o}
+// One beat of each waveform: key points joined by a cosine curve, blurred a little so no corners show, then rescaled to its own peak.
+const beat=(k,lo,hi)=>{const N=200,raw=Array.from({length:N},(_,n)=>{const t=n/N;let i=k.findIndex(p=>p[0]>t);const b=i<0?[1+k[0][0],k[0][1]]:k[i],l=k[k.length-1],a=i<0?l:i?k[i-1]:[l[0]-1,l[1]];const u=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*(1-Math.cos(Math.PI*u))/2});
+ const w=[...Array(25)].map((_,d)=>Math.exp(-(((d-12)/5)**2))),z=w.reduce((x,y)=>x+y),v=raw.map((_,n)=>w.reduce((x,c,d)=>x+c*raw[(n+d-12+N)%N],0)/z),m=Math.min(...v),M=Math.max(...v);return v.map(x=>lo+(x-m)/(M-m)*(hi-lo))};
+const at=(v,t)=>{const x=(t%1)*v.length,n=Math.floor(x);return v[n]+(v[(n+1)%v.length]-v[n])*(x-n)};
+const RVW=beat([[0,.05],[.1,.05],[.29,1],[.37,1],[.6,0],[.85,.05]],0,1),PAW=beat([[0,.02],[.1,0],[.3,1],[.52,.56],[.58,.6]],0,1),ATR=beat([[.16,1],[.4,-.9],[.66,.75],[.88,-.7]],-1,1);
 function draw(r){
  const s=$('tr'),W=s.clientWidth||340,H=190,q=W/4,v=r.v,L=[['RA',[v.ra],[5]],['RV',[v.rvs,v.rvd],[25,4]],['PA',[v.pasy,v.pad],[25,10]],['PCWP',[v.pw],[9]]];
  const P=L.map(([n,a,d])=>a.every(ok)?a:d),top=Math.max(40,...P.flat())*1.08,y=x=>H-14-Math.max(0,x)/top*(H-56);
- const g=(x,c,z)=>Math.exp(-(((x-c)/z)**2));
- const wave=(i,t)=>{const a=P[i];if(i==0||i==3)return a[0]+a[0]*.18*(g(t,.2,.08)+.9*g(t,.65,.1)-.45);
-  const h=a[0]-a[1];if(i==1)return a[1]+h*(t<.12?0:t<.24?Math.sin((t-.12)/.12*1.571):t<.42?1:t<.54?Math.cos((t-.42)/.12*1.571):0);
-  return a[1]+h*(t<.1?0:t<.28?Math.sin((t-.1)/.18*1.571):t<.5?1-.5*(t-.28)/.22:t<.56?.5+.08*Math.sin((t-.5)/.06*3.14):.5*(1-(t-.56)/.44))};
+ const wave=(i,t)=>{const a=P[i];return i==0||i==3?a[0]*(1+.2*at(ATR,t)):a[1]+(a[0]-a[1])*at(i==1?RVW:PAW,t)},beats=q<130?2:3;
  let o='';const st=top>90?40:20;for(let k=0;k<top/1.08;k+=st)o+=`<path d="M0 ${y(k)}H${W}" stroke="#3d6596"/>`;
- L.forEach(([n,a],i)=>{const on=a.every(ok);let d='';for(let j=0;j<=120;j++){const u=j/120;d+=(j?'L':'M')+(i*q+5+u*(q-10)).toFixed(1)+' '+y(wave(i,u*2.999%1)).toFixed(1)}
- o+=`<path d="${d}" fill="none" stroke="${on?'#fff':'#8db4e0'}" stroke-width="2.5" stroke-linejoin="round" ${on?'':'stroke-dasharray="3 5"'}/><text x="${i*q+5}" y="15">${n}</text><text x="${i*q+5}" y="32">${on?a.map(x=>f(x)).join('/'):''}</text>`});
+ L.forEach(([n,a],i)=>{const on=a.every(ok);let d='';for(let j=0;j<=240;j++){const u=j/240;d+=(j?'L':'M')+(i*q+5+u*(q-10)).toFixed(1)+' '+y(wave(i,u*beats)).toFixed(1)}
+ o+=`<path d="${d}" fill="none" stroke="${on?'#fff':'#8db4e0'}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${on?'':' opacity=".6"'}/><text x="${i*q+5}" y="15">${n}</text><text x="${i*q+5}" y="32">${on?a.map(x=>f(x)).join('/'):''}</text>`});
  s.innerHTML=o}
 const tabs=['calc','ref'],pos={};
 function show(n){const old=tabs.find(x=>!$(x).hidden);if(old==n)return;pos[old]=[scrollY,$(old).scrollTop];tabs.forEach(x=>{const on=x==n;$(x).hidden=!on;$('t_'+x).setAttribute('aria-selected',on);$('t_'+x).tabIndex=on?0:-1});const[a,b]=pos[n]||[0,0];scrollTo(0,a);$(n).scrollTop=b}
