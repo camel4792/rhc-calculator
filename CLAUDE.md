@@ -11,7 +11,7 @@ Andrew uses this as a home screen app on an iPhone with a Dynamic Island. iOS bl
 
 Structure: a main screen (`#home`) links to sections. `SEC` lists each section and its pages; pages are `#p-<id>` addresses. Page ids must not clash with calculator input ids (`rvs`, `pas`, `sao`...). Data lives in arrays: `WR` wires, `CT` catheters (`CK` marks diagnostic or guide), `MD` doses, `SC` drug scenarios, `VW` waveforms, `ST` stent limits.
 
-Andrew wants: calculator and reference together under Right heart cath; wires with catheters; medications with the contrast limit; mechanical support as its own section; angiographic views as a simple reference, not interactive.
+Andrew wants: calculator and reference together under RHC calculator; wires with catheters; medications with the contrast limit; mechanical support as its own section; angiographic views as a simple reference, not interactive.
 
 Every dose, size and cutoff needs a source, linked at the bottom of its page. Recheck the dose math against the drug labels after any change to `MD`.
 
@@ -31,4 +31,4 @@ Glossary terms are in `GL`: term, other names, meaning, kind (`GK`), page id or 
 
 The name on the main screen is Cath Guide, drawn as outlines (`#wm`, the Outfit typeface, light and bold) above a guidewire with a J-tip. The `h1` still holds the name for screen readers.
 
-Menu cards all look the same. Andrew didn't want the calculator or the quiz set apart at the top; the quiz goes last.
+Menu cards all look the same. The calculator is called RHC calculator and comes first, but in the same style as the rest; the quiz goes last.
